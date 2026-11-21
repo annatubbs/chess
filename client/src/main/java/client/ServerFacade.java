@@ -29,8 +29,6 @@ public class ServerFacade {
         HttpRequest request = buildRequest("POST", "/user", body);
         HttpResponse<String> response = sendRequest(request);
 
-//        sendRequest(buildRequest("WS", "/ws", null));
-
         return handleResponse(response, Map.class);
     }
 
@@ -65,39 +63,50 @@ public class ServerFacade {
     }
 
     public String getGameBoard(String authToken, String gameID, TeamColor playerColor) throws Exception {
-        Map<String, String> body = Map.of("gameID", gameID);
-        HttpRequest request = buildRequestWithHeader("GET", "/image", authToken, body);
-        HttpResponse<String> response = sendRequest(request);
-        ChessGame game = handleResponse(response, ChessGame.class);
-
+        ChessBoard board = getChessGame(authToken, gameID).getBoard();
         UIBoardStringMaker uiBoardStringMaker = new UIBoardStringMaker();
-        return uiBoardStringMaker.getUIBoardString(game.getBoard(), playerColor);
+        return uiBoardStringMaker.getUIBoardString(board, playerColor);
     }
 
-    private Collection<ChessMove> getPieceMoves(ChessBoard board, int[] pieceIndex) {
-        ChessPosition position = new ChessPosition(pieceIndex[0], pieceIndex[1]);
-        ChessPiece piece = board.getPiece(position);
+    public String makeMove(String authToken, String gameID, TeamColor playerColor, int[][] indexes) throws Exception {
+        // check if player turn. if not, return
 
-        if (piece == null) {
-            return null;
-        } else {
-            return piece.pieceMoves(board, position);
+        ChessBoard board = getChessGame(authToken, gameID).getBoard();
+
+        // check that piece of player color
+        ChessPiece piece = board.getPiece(new ChessPosition(indexes[0][0], indexes[0][1]));
+        if (piece.getTeamColor() != playerColor) {
+            return "Please move one of your team's pieces.";
         }
+
+        // check if move valid
+        Collection<ChessMove> validMoves = getPieceMoves(board, indexes[0]);
+        if (validMoves == null) {
+            return "Invalid move.";
+        }
+
+        boolean isValid;
+        ChessPosition endPos = new ChessPosition(indexes[1][0], indexes[1][1]);
+        for (ChessMove move : validMoves) {
+            if (move.getEndPosition() == endPos) {
+                isValid = true;
+                break;
+            }
+        }
+
+
+
+        return "Valid move.";
     }
 
-    public String getValidMoves(String authToken, String gameID, TeamColor playerColor,
-                                int[] pieceIndex) throws Exception {
-        Map<String, String> body = Map.of("gameID", gameID);
-        HttpRequest request = buildRequestWithHeader("GET", "/image", authToken, body);
-        HttpResponse<String> response = sendRequest(request);
-        ChessGame game = handleResponse(response, ChessGame.class);
 
-        assert game != null;
-        ChessBoard board = game.getBoard();
+    public String getValidMoveBoard(String authToken, String gameID, TeamColor playerColor,
+                                int[] pieceIndex) throws Exception {
+        ChessBoard board = getChessGame(authToken, gameID).getBoard();
         Collection<ChessMove> validMoves = getPieceMoves(board, pieceIndex);
 
         UIBoardStringMaker uiBoardStringMaker = new UIBoardStringMaker(validMoves);
-        return uiBoardStringMaker.getUIBoardString(game.getBoard(), playerColor);
+        return uiBoardStringMaker.getUIBoardString(board, playerColor);
     }
 
     public Map<String, Object> play(String authToken, String[] params) throws Exception {
@@ -186,6 +195,27 @@ public class ServerFacade {
                             };
                         }).create();
         return gson;
+    }
+
+    private ChessGame getChessGame(String authToken, String gameID) throws Exception {
+        Map<String, String> body = Map.of("gameID", gameID);
+        HttpRequest request = buildRequestWithHeader("GET", "/image", authToken, body);
+        HttpResponse<String> response = sendRequest(request);
+        ChessGame game = handleResponse(response, ChessGame.class);
+
+        assert game != null;
+        return game;
+    }
+
+    private Collection<ChessMove> getPieceMoves(ChessBoard board, int[] pieceIndex) {
+        ChessPosition position = new ChessPosition(pieceIndex[0], pieceIndex[1]);
+        ChessPiece piece = board.getPiece(position);
+
+        if (piece == null) {
+            return null;
+        } else {
+            return piece.pieceMoves(board, position);
+        }
     }
 }
 

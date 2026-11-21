@@ -272,9 +272,8 @@ public class ChessClient {
         }
 
         int[] pieceIndex = getPieceIndex(params[0]);
-        String highlightBoardStr = server.getValidMoves(clientInfo.getAuthToken(), String.valueOf(gameInfo.getGameID()),
+        String highlightBoardStr = server.getValidMoveBoard(clientInfo.getAuthToken(), String.valueOf(gameInfo.getGameID()),
                 gameInfo.getPlayerColor(), pieceIndex);
-
 
         return "Options:\n" + highlightBoardStr;
     }

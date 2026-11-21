@@ -188,7 +188,7 @@ public class Server {
             ctx.json(new Gson().toJson(Map.of("message", e.getMessage())));
         }
     }
-
+    
     private void clearDb(Context ctx) throws Exception {
         try {
             gameHandler.clear();

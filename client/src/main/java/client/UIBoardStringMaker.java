@@ -9,21 +9,20 @@ import java.util.Collection;
 import static ui.EscapeSequences.*;
 
 public class UIBoardStringMaker {
-    private Collection<ChessPosition> validPositionIndexes = new ArrayList<ChessPosition>();
+    private Collection<ChessPosition> validPositions = new ArrayList<ChessPosition>();
 
     public UIBoardStringMaker() {
     }
 
     public UIBoardStringMaker(Collection<ChessMove> validMoves) {
-        ArrayList<ChessPosition> validPositionIndexes = new ArrayList<ChessPosition>();
+        ArrayList<ChessPosition> validPositions = new ArrayList<ChessPosition>();
 
         if (validMoves != null) {
             for (ChessMove move : validMoves) {
                 ChessPosition endPos = move.getEndPosition();
-                ChessPosition zeroIndexPos = new ChessPosition(endPos.getRow() - 1, endPos.getColumn() - 1);
-                validPositionIndexes.add(endPos);
+                validPositions.add(endPos);
             }
-            this.validPositionIndexes = validPositionIndexes;
+            this.validPositions = validPositions;
         }
     }
 
@@ -41,8 +40,8 @@ public class UIBoardStringMaker {
         boolean startDarkSquare = true;
 
         // reverse concatenation of rows to print in correct order
-        for (int rowI = 0; rowI < boardArr.length; rowI++) {
-            String rowStr = getRowStr(rowI, startDarkSquare, boardArr[rowI], true);
+        for (int rowPos = 0; rowPos < boardArr.length; rowPos++) {
+            String rowStr = getRowStr(rowPos, startDarkSquare, boardArr[rowPos], true);
             boardStr = rowStr + "\n" + boardStr;
 
             startDarkSquare = !startDarkSquare;
@@ -56,8 +55,8 @@ public class UIBoardStringMaker {
         boolean startDarkSquare = true;
 
         // reverse concatenation of rows to print in correct order
-        for (int rowI = 1; rowI <= boardArr.length; rowI++) {
-            String rowStr = getRowStr(rowI, startDarkSquare, boardArr[rowI - 1], false);
+        for (int rowPos = 1; rowPos <= boardArr.length; rowPos++) {
+            String rowStr = getRowStr(rowPos, startDarkSquare, boardArr[rowPos - 1], false);
             boardStr = boardStr + rowStr + "\n";
 
             startDarkSquare = !startDarkSquare;
@@ -65,31 +64,29 @@ public class UIBoardStringMaker {
         return COL_INDICES_BLACK + "\n" + boardStr + COL_INDICES_BLACK;
     }
 
-    private String getRowStr(int rowI, boolean startDarkSquare, ChessPiece[] row, boolean whitePerspective) {
+    private String getRowStr(int rowPos, boolean startDarkSquare, ChessPiece[] row, boolean whitePerspective) {
         String rowStr = "";
         boolean isLightSquare = !startDarkSquare;
 
-        for (int colI = 1; colI <= row.length; colI++) {
-            ChessPiece colVal = row[colI - 1];
+        for (int colPos = 1; colPos <= row.length; colPos++) {
+            ChessPiece colVal = row[colPos - 1];
             if (whitePerspective) {
-                rowStr += setSquareColor(isLightSquare, new ChessPosition(rowI, colI)) + setSquarePiece(colVal);
+                rowStr += setSquareColor(isLightSquare, new ChessPosition(rowPos, colPos)) + setSquarePiece(colVal);
             } else {
-                rowStr = setSquareColor(isLightSquare, new ChessPosition(rowI, colI)) + setSquarePiece(colVal) + rowStr;
+                rowStr = setSquareColor(isLightSquare, new ChessPosition(rowPos, colPos)) + setSquarePiece(colVal) +
+                        rowStr;
             }
             isLightSquare = !isLightSquare;
         }
-        String rowLabel = String.valueOf(rowI);
-        rowStr = rowLabel + " " + rowStr + RESET_BG_COLOR + RESET_TEXT_COLOR + " " + rowLabel;
-
-        return rowStr;
+        return String.valueOf(rowPos) + " " + rowStr + RESET_BG_COLOR + RESET_TEXT_COLOR + " " + String.valueOf(rowPos);
     }
 
-    private String setSquareColor(boolean isLightSquare, ChessPosition currIndex) {
-        if (isLightSquare && validPositionIndexes.contains(currIndex)) {
+    private String setSquareColor(boolean isLightSquare, ChessPosition currPos) {
+        if (isLightSquare && validPositions.contains(currPos)) {
             return SET_BG_COLOR_GREEN + SET_TEXT_COLOR_BLACK;
         } else if (isLightSquare) { // no highlight
             return SET_BG_COLOR_LIGHT_BROWN + SET_TEXT_COLOR_BLACK;
-        } else if (validPositionIndexes.contains(currIndex)) { // dark square
+        } else if (validPositions.contains(currPos)) { // dark square
             return SET_BG_COLOR_DARK_GREEN + SET_TEXT_COLOR_BLACK;
         } else { // dark and no highlight
             return SET_BG_COLOR_DARK_BROWN + SET_TEXT_COLOR_BLACK;
