@@ -250,17 +250,17 @@ public class ChessClient {
         return "Game: " + gameInfo.getGameName() + "\n" + boardStr;
     }
 
-    public String makeMove(String[] params) {
+    public String makeMove(String[] params) throws Exception {
         if (clientInfo.getState() != ClientState.PLAYING) {
             return "You are not in a game";
         }
         if (params.length != 2) {
             return "Incorrect format \n " + inputFormatStrs.get("move");
         }
+        
+        int[][] indexes = new int[][]{getPieceIndex(params[0]), getPieceIndex(params[1])};
 
-        // check that move valid. Already sure that in right game. Check that is their turn.
-
-        return "Move";
+        return server.makeMove(clientInfo.authToken, String.valueOf(gameInfo.getGameID()), gameInfo.getPlayerColor(), indexes);
     }
 
     public String validMoveOptions(String[] params) throws Exception {// CHECK VALID MVS+PRINT FUNC. MARKS WRONG VALID MVS******

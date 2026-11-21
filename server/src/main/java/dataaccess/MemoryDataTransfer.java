@@ -119,10 +119,10 @@ public class MemoryDataTransfer implements DataTransfer {
         return gameMap.get(gameID);
     }
 
-    public void addGameData(GameData gameData, ChessGame game) throws DataAccessException {
+    public void addGameData(GameData gameData) throws DataAccessException {
         try {
             gameDataMap.put(gameData.getGameID(), gameData);
-            gameMap.put(gameData.getGameID(), game);
+            gameMap.put(gameData.getGameID(), gameData.getChessGame());
         } catch (Exception e) {
             throw new DataAccessException(e.getMessage());
         }

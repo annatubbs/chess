@@ -194,7 +194,7 @@ public class SQLDataTransfer implements DataTransfer {
         }
     }
 
-    public void addGameData(GameData gameData, ChessGame game) throws DataAccessException {
+    public void addGameData(GameData gameData) throws DataAccessException {
         try (Connection conn = DatabaseManager.getConnection()) {
             PreparedStatement preparedStatement = conn.prepareStatement(
                     "INSERT INTO gameDataTable (gameID,blackUsername,whiteUsername,gameName,game) VALUES (?,?,?,?,?)");
@@ -202,7 +202,7 @@ public class SQLDataTransfer implements DataTransfer {
             preparedStatement.setString(2, gameData.getBlackUsername());
             preparedStatement.setString(3, gameData.getWhiteUsername());
             preparedStatement.setString(4, gameData.getGameName());
-            preparedStatement.setBytes(5, game.getGameSerialized());
+            preparedStatement.setBytes(5, gameData.getChessGame().getGameSerialized());
 
             preparedStatement.executeUpdate();
         } catch (Exception e) {
@@ -213,13 +213,14 @@ public class SQLDataTransfer implements DataTransfer {
     public void updateGameData(GameData gameData) throws DataAccessException {
         try (Connection conn = DatabaseManager.getConnection()) {
             PreparedStatement preparedStatement = conn.prepareStatement(
-                    "UPDATE gameDataTable SET blackUsername=?, whiteUsername=? WHERE gameID=?");
+                    "UPDATE gameDataTable SET blackUsername=?, whiteUsername=?, game=? WHERE gameID=?");
             preparedStatement.setString(1, gameData.getBlackUsername());
             preparedStatement.setString(2, gameData.getWhiteUsername());
-            preparedStatement.setInt(3, gameData.getGameID());
+            preparedStatement.setBytes(3, gameData.getChessGame().getGameSerialized());
+            preparedStatement.setInt(4, gameData.getGameID());
 
             preparedStatement.executeUpdate();
-        } catch (SQLException e) {
+        } catch (Exception e) {
             throw new DataAccessException(e.getMessage());
         }
     }

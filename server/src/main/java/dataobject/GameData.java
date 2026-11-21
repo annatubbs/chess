@@ -1,5 +1,6 @@
 package dataobject;
 
+import chess.ChessBoard;
 import chess.ChessGame;
 
 import java.io.*;
@@ -41,6 +42,18 @@ public class GameData {
 
     public String getGameName() {
         return gameName;
+    }
+
+    public ChessGame getChessGame() {
+        return game;
+    }
+
+    public void setGameBoard(ChessBoard board) {
+        game.setBoard(board);
+    }
+
+    public void switchTeamTurn() {
+        game.setTeamTurn(game.getTeamTurn().opposite());
     }
 
     public boolean isTaken(ChessGame.TeamColor color) {

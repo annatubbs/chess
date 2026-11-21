@@ -188,7 +188,24 @@ public class Server {
             ctx.json(new Gson().toJson(Map.of("message", e.getMessage())));
         }
     }
-    
+
+    private void makeMove(Context ctx) throws Exception {
+        try {
+            gameHandler.makeMove(ctx.header("Authorization"), ctx.body());
+
+            ctx.status(200);
+        } catch (BadRequestException e) {
+            ctx.status(400);
+            ctx.json(new Gson().toJson(Map.of("message", e.getMessage())));
+        } catch (UnauthorizedException e) {
+            ctx.status(401);
+            ctx.json(new Gson().toJson(Map.of("message", e.getMessage())));
+        } catch (DataAccessException e) {
+            ctx.status(500);
+            ctx.json(new Gson().toJson(Map.of("message", e.getMessage())));
+        }
+    }
+
     private void clearDb(Context ctx) throws Exception {
         try {
             gameHandler.clear();

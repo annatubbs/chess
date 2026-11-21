@@ -6,6 +6,7 @@ import com.google.gson.Gson;
 import services.*;
 import requestandresultobjects.CreateGameRequest.GameName;
 import requestandresultobjects.JoinGameRequest.JoinGameHelperInfo;
+import requestandresultobjects.MakeMoveRequest.MakeMoveHelperInfo;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -51,6 +52,13 @@ public class GameHandler {
 
         return new HashMap<>(Map.of("playerColor", joinGameResult.getPlayerColor(),
                 "gameID", joinGameResult.getGameID()));
+    }
+
+    public void makeMove(String authToken, String json) throws Exception {
+        MakeMoveHelperInfo makeMoveHelperInfo = new Gson().fromJson(json, MakeMoveHelperInfo.class);
+        MakeMoveRequest makeMoveRequest = new MakeMoveRequest(authToken, makeMoveHelperInfo);
+
+        gameService.makeMove(makeMoveRequest);
     }
 
     public void clear() throws Exception {

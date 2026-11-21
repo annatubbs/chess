@@ -64,7 +64,7 @@ public class GameDataAccess {
             }
 
             GameData gameData = new GameData(gameID, null, null, gameName);
-            dataTransfer.addGameData(gameData, new ChessGame());
+            dataTransfer.addGameData(gameData);
 
             return gameData;
         } catch (Exception e) {

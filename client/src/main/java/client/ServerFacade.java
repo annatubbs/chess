@@ -80,12 +80,14 @@ public class ServerFacade {
         }
 
         // check if move valid
-        Collection<ChessMove> validMoves = getPieceMoves(board, indexes[0]);
+        ChessPosition startPos = new ChessPosition(indexes[0][0], indexes[0][1]);
+
+        Collection<ChessMove> validMoves = getPieceMoves(board, startPos);
         if (validMoves == null) {
             return "Invalid move.";
         }
 
-        boolean isValid;
+        boolean isValid = false;
         ChessPosition endPos = new ChessPosition(indexes[1][0], indexes[1][1]);
         for (ChessMove move : validMoves) {
             if (move.getEndPosition() == endPos) {
@@ -93,17 +95,27 @@ public class ServerFacade {
                 break;
             }
         }
+        if (!isValid) {
+            return "Invalid move.";
+        }
 
+        // turn move to now board ***PROMOTION PIECE**************************************************************
+        board.movePiece(new ChessMove(startPos, endPos, null));
 
+        Map<String, Object> body = Map.of("gameID", gameID, "playerColor", playerColor, "chessBoard", board);
+        HttpRequest request = buildRequestWithHeader("PUT", "/game", authToken, body);
+        HttpResponse<String> response = sendRequest(request);
+        handleResponse(response, null);
 
-        return "Valid move.";
+        return getGameBoard(authToken, gameID, playerColor);
     }
 
 
     public String getValidMoveBoard(String authToken, String gameID, TeamColor playerColor,
-                                int[] pieceIndex) throws Exception {
+                                    int[] pieceIndex) throws Exception {
         ChessBoard board = getChessGame(authToken, gameID).getBoard();
-        Collection<ChessMove> validMoves = getPieceMoves(board, pieceIndex);
+        ChessPosition position = new ChessPosition(pieceIndex[0], pieceIndex[1]);
+        Collection<ChessMove> validMoves = getPieceMoves(board, position);
 
         UIBoardStringMaker uiBoardStringMaker = new UIBoardStringMaker(validMoves);
         return uiBoardStringMaker.getUIBoardString(board, playerColor);
@@ -207,8 +219,7 @@ public class ServerFacade {
         return game;
     }
 
-    private Collection<ChessMove> getPieceMoves(ChessBoard board, int[] pieceIndex) {
-        ChessPosition position = new ChessPosition(pieceIndex[0], pieceIndex[1]);
+    private Collection<ChessMove> getPieceMoves(ChessBoard board, ChessPosition position) {
         ChessPiece piece = board.getPiece(position);
 
         if (piece == null) {

@@ -82,6 +82,22 @@ public class GameService {
         return new JoinGameResult(playerColor, joinGameRequest.getGameID());
     }
 
+    public void makeMove(MakeMoveRequest makeMoveRequest) throws Exception {
+        AuthData authData = authDataAccess.getAuth(makeMoveRequest.getAuthToken());
+        if (authData == null) {
+            throw new UnauthorizedException();
+        }
+
+        GameData gameData = gameDataAccess.getGameData(makeMoveRequest.getGameID());
+        if (gameData == null) {
+            throw new BadRequestException();
+        }
+        gameData.setGameBoard(makeMoveRequest.getChessBoard());
+        gameData.switchTeamTurn();
+
+        gameDataAccess.updateGame(gameData);
+    }
+
     public void clear() throws Exception {
         gameDataAccess.clearData();
     }
