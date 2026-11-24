@@ -3,6 +3,7 @@ package handlers;
 import requestandresultobjects.*;
 import chess.ChessGame;
 import com.google.gson.Gson;
+import server.ChessPieceGson;
 import services.*;
 import requestandresultobjects.CreateGameRequest.GameName;
 import requestandresultobjects.JoinGameRequest.JoinGameHelperInfo;
@@ -56,7 +57,8 @@ public class GameHandler {
     }
 
     public void makeMove(String authToken, String json) throws Exception {
-        MakeMoveHelperInfo makeMoveHelperInfo = new Gson().fromJson(json, MakeMoveHelperInfo.class);
+        ChessPieceGson chessGson = new ChessPieceGson();
+        MakeMoveHelperInfo makeMoveHelperInfo = chessGson.fromJson(json, MakeMoveHelperInfo.class);
         MakeMoveRequest makeMoveRequest = new MakeMoveRequest(authToken, makeMoveHelperInfo);
 
         gameService.makeMove(makeMoveRequest);

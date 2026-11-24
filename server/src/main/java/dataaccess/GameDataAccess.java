@@ -80,12 +80,6 @@ public class GameDataAccess {
                         " doesn't exist.");
             }
             dataTransfer.updateGameData(gameData);
-
-            //
-            ChessGame game = dataTransfer.getGame(gameID);
-            System.out.println("test in gamedataaccess");
-            System.out.println(game.getTeamTurn());
-            //
         } catch (Exception e) {
             throw new DataAccessException("Error: " + e.getMessage());
         }

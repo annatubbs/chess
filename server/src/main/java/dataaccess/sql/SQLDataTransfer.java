@@ -168,13 +168,14 @@ public class SQLDataTransfer implements DataTransfer {
     public GameData getGameData(int gameID) throws DataAccessException {
         try (Connection conn = DatabaseManager.getConnection()) {
             PreparedStatement preparedStatement = conn.prepareStatement(
-                    "SELECT gameID, gameName, whiteUsername, blackUsername FROM gameDataTable WHERE gameID=?");
+                    "SELECT gameID, gameName, whiteUsername, blackUsername, game FROM gameDataTable WHERE gameID=?");
             preparedStatement.setInt(1, gameID);
 
             ResultSet rs = preparedStatement.executeQuery();
             rs.next();
             return new GameData(rs.getInt("gameID"), rs.getString("blackUsername"),
-                    rs.getString("whiteUsername"), rs.getString("gameName"));
+                    rs.getString("whiteUsername"), rs.getString("gameName"),
+                    new ChessGame(rs.getBytes("game")));
         } catch (Exception e) {
             throw new DataAccessException(e.getMessage());
         }

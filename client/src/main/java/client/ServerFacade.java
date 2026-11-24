@@ -13,6 +13,7 @@ import java.net.http.HttpRequest.BodyPublishers;
 import java.net.http.HttpRequest.Builder;
 
 import chess.ChessGame.TeamColor;
+import server.ChessPieceGson;
 
 
 public class ServerFacade {
@@ -199,29 +200,10 @@ public class ServerFacade {
             return null;
         }
         if (returnType == ChessGame.class) {
-            return makeChessPieceGson().fromJson(body, returnType);
+            ChessPieceGson chessPieceGson = new ChessPieceGson();
+            return chessPieceGson.fromJson(body, returnType);
         }
         return new Gson().fromJson(body, returnType);
-    }
-
-    public Gson makeChessPieceGson() throws Exception {
-        Gson gson = new GsonBuilder()
-                .registerTypeAdapter(ChessPiece.class, (JsonDeserializer<ChessPiece>)
-                        (json, type, context) -> {
-                            JsonObject object = json.getAsJsonObject();
-
-                            String pieceType = object.get("type").getAsString();
-                            return switch (pieceType) {
-                                case "PAWN" -> context.deserialize(json, Pawn.class);
-                                case "ROOK" -> context.deserialize(json, Rook.class);
-                                case "KNIGHT" -> context.deserialize(json, Knight.class);
-                                case "BISHOP" -> context.deserialize(json, Bishop.class);
-                                case "KING" -> context.deserialize(json, King.class);
-                                case "QUEEN" -> context.deserialize(json, Queen.class);
-                                default -> throw new JsonParseException("Error in data conversion.");
-                            };
-                        }).create();
-        return gson;
     }
 
     private Collection<ChessMove> getPieceMoves(ChessBoard board, ChessPosition position) {
