@@ -68,13 +68,15 @@ public class ServerFacade {
         return uiBoardStringMaker.getUIBoardString(board, playerColor);
     }
 
-
-    // working on testing if player turn
-
     public String makeMove(String authToken, String gameID, TeamColor playerColor, int[][] indexes) throws Exception {
         // check if player turn. if not, return
+        ChessGame game = getChessGame(authToken, gameID);
 
-        ChessBoard board = getChessGame(authToken, gameID).getBoard();
+        if (game.getTeamTurn() != playerColor) {
+            return "It's not your turn.";
+        }
+
+        ChessBoard board = game.getBoard();
 
         // check that piece of player color
         ChessPiece piece = board.getPiece(new ChessPosition(indexes[0][0], indexes[0][1]));
@@ -136,6 +138,16 @@ public class ServerFacade {
         HttpRequest request = buildRequest("DELETE", "/db", null);
         HttpResponse<String> response = sendRequest(request);
         handleResponse(response, null);
+    }
+
+    private ChessGame getChessGame(String authToken, String gameID) throws Exception {
+        Map<String, String> body = Map.of("gameID", gameID);
+        HttpRequest request = buildRequestWithHeader("GET", "/image", authToken, body);
+        HttpResponse<String> response = sendRequest(request);
+        ChessGame game = handleResponse(response, ChessGame.class);
+
+        assert game != null;
+        return game;
     }
 
     // Process Requests
@@ -210,16 +222,6 @@ public class ServerFacade {
                             };
                         }).create();
         return gson;
-    }
-
-    private ChessGame getChessGame(String authToken, String gameID) throws Exception {
-        Map<String, String> body = Map.of("gameID", gameID);
-        HttpRequest request = buildRequestWithHeader("GET", "/image", authToken, body);
-        HttpResponse<String> response = sendRequest(request);
-        ChessGame game = handleResponse(response, ChessGame.class);
-
-        assert game != null;
-        return game;
     }
 
     private Collection<ChessMove> getPieceMoves(ChessBoard board, ChessPosition position) {

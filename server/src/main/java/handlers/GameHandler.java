@@ -7,6 +7,7 @@ import services.*;
 import requestandresultobjects.CreateGameRequest.GameName;
 import requestandresultobjects.JoinGameRequest.JoinGameHelperInfo;
 import requestandresultobjects.MakeMoveRequest.MakeMoveHelperInfo;
+import chess.ChessGame.TeamColor;
 
 import java.util.HashMap;
 import java.util.Map;
