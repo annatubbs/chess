@@ -94,6 +94,8 @@ public class GameService {
         }
         gameData.setGameBoard(makeMoveRequest.getChessBoard());
         gameData.switchTeamTurn();
+        System.out.println();
+        System.out.println(gameData.getChessGame().getTeamTurn());
 
         gameDataAccess.updateGame(gameData);
     }

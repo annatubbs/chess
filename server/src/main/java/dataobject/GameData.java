@@ -26,6 +26,7 @@ public class GameData {
         this.blackUsername = blackUsername;
         this.whiteUsername = whiteUsername;
         this.gameName = gameName;
+        this.game = game;
     }
 
     public int getGameID() {

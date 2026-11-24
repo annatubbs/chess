@@ -43,6 +43,7 @@ public class Server {
             javalin.post("/game", this::createGame);
             javalin.get("/image", this::getGame);
             javalin.put("/game", this::joinGame);
+            javalin.put("/gamePlay", this::makeMove);
             javalin.delete("/db", this::clearDb);
             javalin.ws("/ws", ws -> {
                 ws.onConnect(webSocketHandler);

@@ -40,8 +40,8 @@ public class UIBoardStringMaker {
         boolean startDarkSquare = true;
 
         // reverse concatenation of rows to print in correct order
-        for (int rowPos = 0; rowPos < boardArr.length; rowPos++) {
-            String rowStr = getRowStr(rowPos, startDarkSquare, boardArr[rowPos], true);
+        for (int rowPos = 1; rowPos <= boardArr.length; rowPos++) {
+            String rowStr = getRowStr(rowPos, startDarkSquare, boardArr[rowPos - 1], true);
             boardStr = rowStr + "\n" + boardStr;
 
             startDarkSquare = !startDarkSquare;

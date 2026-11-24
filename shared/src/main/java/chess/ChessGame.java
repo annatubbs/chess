@@ -93,7 +93,7 @@ public class ChessGame implements Serializable {
      * @return Set of valid moves for requested piece, or null if no piece at
      * startPosition
      */
-    public Collection<ChessMove> validMoves(ChessPosition startPosition) {
+    public Collection<ChessMove> validMoves(ChessPosition startPosition) throws InvalidMoveException {
 
         ChessPiece piece = board.getPiece(startPosition);
         if (piece == null) {
@@ -110,11 +110,7 @@ public class ChessGame implements Serializable {
         Collection<ChessMove> validMoves = new ArrayList<>();
 
         for (ChessMove move : possibleMoves) {
-            try {
-                board = board.movePiece(move); // set board to that move
-            } catch (InvalidMoveException e) {
-                System.out.println(e);
-            }
+            board = board.movePiece(move); // set board to that move
 
             if (!isInCheck(color)) { // check if move puts king in check
                 validMoves.add(move);
@@ -126,7 +122,7 @@ public class ChessGame implements Serializable {
         return validMoves;
     }
 
-    private boolean isValidPieceMove(ChessMove move) {
+    private boolean isValidPieceMove(ChessMove move) throws InvalidMoveException {
         // check if move valid for piece
         Collection<ChessMove> pieceMoves = validMoves(move.getStartPosition());
 
@@ -195,7 +191,7 @@ public class ChessGame implements Serializable {
      * @param teamColor which team to check for checkmate
      * @return True if the specified team is in checkmate
      */
-    public boolean isInCheckmate(TeamColor teamColor) {
+    public boolean isInCheckmate(TeamColor teamColor) throws InvalidMoveException {
 
         if (!isInCheck(teamColor)) {
             return false; // if king not in check, not checkmate
@@ -222,7 +218,7 @@ public class ChessGame implements Serializable {
      * @param teamColor which team to check for stalemate
      * @return True if the specified team is in stalemate, otherwise false
      */
-    public boolean isInStalemate(TeamColor teamColor) {
+    public boolean isInStalemate(TeamColor teamColor) throws InvalidMoveException {
 
         if (isInCheck(teamColor)) {
             return false; // if king in check, not stalemate

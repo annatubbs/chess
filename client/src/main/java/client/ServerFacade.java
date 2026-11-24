@@ -68,6 +68,9 @@ public class ServerFacade {
         return uiBoardStringMaker.getUIBoardString(board, playerColor);
     }
 
+
+    // working on testing if player turn
+
     public String makeMove(String authToken, String gameID, TeamColor playerColor, int[][] indexes) throws Exception {
         // check if player turn. if not, return
 
@@ -90,7 +93,7 @@ public class ServerFacade {
         boolean isValid = false;
         ChessPosition endPos = new ChessPosition(indexes[1][0], indexes[1][1]);
         for (ChessMove move : validMoves) {
-            if (move.getEndPosition() == endPos) {
+            if (endPos.equals(move.getEndPosition())) {
                 isValid = true;
                 break;
             }
@@ -100,10 +103,10 @@ public class ServerFacade {
         }
 
         // turn move to now board ***PROMOTION PIECE**************************************************************
-        board.movePiece(new ChessMove(startPos, endPos, null));
+        board = board.movePiece(new ChessMove(startPos, endPos, null));
 
         Map<String, Object> body = Map.of("gameID", gameID, "playerColor", playerColor, "chessBoard", board);
-        HttpRequest request = buildRequestWithHeader("PUT", "/game", authToken, body);
+        HttpRequest request = buildRequestWithHeader("PUT", "/gamePlay", authToken, body);
         HttpResponse<String> response = sendRequest(request);
         handleResponse(response, null);
 
