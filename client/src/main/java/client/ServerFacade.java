@@ -13,7 +13,10 @@ import java.net.http.HttpRequest.BodyPublishers;
 import java.net.http.HttpRequest.Builder;
 
 import chess.ChessGame.TeamColor;
+import chess.ChessPiece.PieceType;
 import server.ChessPieceGson;
+
+import static client.MoveState.*;
 
 
 public class ServerFacade {
@@ -69,12 +72,13 @@ public class ServerFacade {
         return uiBoardStringMaker.getUIBoardString(board, playerColor);
     }
 
-    public String makeMove(String authToken, String gameID, TeamColor playerColor, int[][] indexes) throws Exception {
+    public MoveState checkMove(String authToken, String gameID, TeamColor playerColor, int[][] indexes)
+            throws Exception {
         // check if player turn. if not, return
         ChessGame game = getChessGame(authToken, gameID);
 
         if (game.getTeamTurn() != playerColor) {
-            return "It's not your turn.";
+            return WRONG_TURN;
         }
 
         ChessBoard board = game.getBoard();
@@ -82,19 +86,18 @@ public class ServerFacade {
         // check that piece of player color
         ChessPiece piece = board.getPiece(new ChessPosition(indexes[0][0], indexes[0][1]));
         if (piece.getTeamColor() != playerColor) {
-            return "Please move one of your team's pieces.";
+            return WRONG_TEAM;
         }
 
         // check if move valid
         ChessPosition startPos = new ChessPosition(indexes[0][0], indexes[0][1]);
-
         Collection<ChessMove> validMoves = getPieceMoves(board, startPos);
         if (validMoves == null) {
-            return "Invalid move.";
+            return INVALID;
         }
 
-        boolean isValid = false;
         ChessPosition endPos = new ChessPosition(indexes[1][0], indexes[1][1]);
+        boolean isValid = false;
         for (ChessMove move : validMoves) {
             if (endPos.equals(move.getEndPosition())) {
                 isValid = true;
@@ -102,12 +105,43 @@ public class ServerFacade {
             }
         }
         if (!isValid) {
-            return "Invalid move.";
+            return INVALID;
         }
 
-        // turn move to now board ***PROMOTION PIECE**************************************************************
+        if (endPos.getRow() == 8 && piece.getPieceType() == PieceType.PAWN) {
+            return VALID_PROMOTION;
+        }
+        return VALID;
+    }
+
+    public String makeNormalMove(String authToken, String gameID, TeamColor playerColor, int[][] indexes)
+            throws Exception {
+        ChessGame game = getChessGame(authToken, gameID);
+        ChessBoard board = game.getBoard();
+
+        ChessPosition startPos = new ChessPosition(indexes[0][0], indexes[0][1]);
+        ChessPosition endPos = new ChessPosition(indexes[1][0], indexes[1][1]);
+
         board = board.movePiece(new ChessMove(startPos, endPos, null));
 
+        return makeMove(authToken, gameID, playerColor, board);
+    }
+
+    public String makePromotionMove(String authToken, String gameID, TeamColor playerColor, int[][] indexes,
+                                    PieceType promotionPiece)
+            throws Exception {
+        ChessGame game = getChessGame(authToken, gameID);
+        ChessBoard board = game.getBoard();
+
+        ChessPosition startPos = new ChessPosition(indexes[0][0], indexes[0][1]);
+        ChessPosition endPos = new ChessPosition(indexes[1][0], indexes[1][1]);
+
+        board = board.movePiece(new ChessMove(startPos, endPos, promotionPiece)); // **works with piecetype??????????????
+
+        return makeMove(authToken, gameID, playerColor, board);
+    }
+
+    public String makeMove(String authToken, String gameID, TeamColor playerColor, ChessBoard board) throws Exception {
         Map<String, Object> body = Map.of("gameID", gameID, "playerColor", playerColor, "chessBoard", board);
         HttpRequest request = buildRequestWithHeader("PUT", "/gamePlay", authToken, body);
         HttpResponse<String> response = sendRequest(request);
@@ -115,7 +149,6 @@ public class ServerFacade {
 
         return getGameBoard(authToken, gameID, playerColor);
     }
-
 
     public String getValidMoveBoard(String authToken, String gameID, TeamColor playerColor,
                                     int[] pieceIndex) throws Exception {

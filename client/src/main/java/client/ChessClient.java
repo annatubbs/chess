@@ -1,9 +1,12 @@
 package client;
 
 import chess.ChessGame.TeamColor;
+import chess.ChessPiece;
 import client.websocket.WebSocketFacade;
 
 import java.util.*;
+
+import chess.ChessPiece.PieceType;
 
 import static ui.EscapeSequences.*;
 
@@ -262,10 +265,25 @@ public class ChessClient {
 
         int[][] indexes = new int[][]{getPieceIndex(params[0]), getPieceIndex(params[1])};
 
-        return server.makeMove(clientInfo.authToken, String.valueOf(gameInfo.getGameID()), gameInfo.getPlayerColor(), indexes);
+        assert indexes[1] != null;
+        switch (server.checkMove(clientInfo.authToken, String.valueOf(gameInfo.getGameID()), gameInfo.getPlayerColor(), indexes)) {
+            case WRONG_TURN:
+                return "It's not your turn.";
+            case WRONG_TEAM:
+                return "Please move one of your team's pieces.";
+            case INVALID:
+                return "Invalid move.";
+            case VALID_PROMOTION:
+                PieceType promotionPiece = getPromotionPiece();
+                return server.makePromotionMove(clientInfo.authToken, String.valueOf(gameInfo.getGameID()),
+                        gameInfo.getPlayerColor(), indexes, promotionPiece);
+        }
+        //       VALID
+        return server.makeNormalMove(clientInfo.authToken, String.valueOf(gameInfo.getGameID()),
+                gameInfo.getPlayerColor(), indexes);
     }
 
-    public String validMoveOptions(String[] params) throws Exception {// CHECK VALID MVS+PRINT FUNC. MARKS WRONG VALID MVS******
+    public String validMoveOptions(String[] params) throws Exception {
         if (clientInfo.getState() != ClientState.PLAYING) {
             return "You are not in a game";
         }
@@ -309,7 +327,6 @@ public class ChessClient {
             return "You left the game";
         }
 
-        // edit game data
         try {
             int gameID = gameInfo.getGameID();
             ArrayList<Map<String, Object>> gameList = getGameList();
@@ -436,6 +453,25 @@ public class ChessClient {
         }
     }
 
+    private PieceType getPromotionPiece() {
+        Scanner scanner = new Scanner(System.in);
+        System.out.println("Your pawn is being promoted!\nWhat piece do you want to promote to?\n(Queen - \"q\", Bishop - \"b\", " +
+                "Knight - \"k\", Rook - \"r\" >");
+
+        String line = scanner.nextLine();
+        if (line.equalsIgnoreCase("q")) {
+            return PieceType.QUEEN;
+        } else if (line.equalsIgnoreCase("b")) {
+            return PieceType.BISHOP;
+        } else if (line.equalsIgnoreCase("k")) {
+            return PieceType.KNIGHT;
+        } else if (line.equalsIgnoreCase("r")) {
+            return PieceType.ROOK;
+        } else { // bad input
+            return getPromotionPiece();
+        }
+    }
+
     private int[] getPieceIndex(String positionName) {
         positionName = positionName.toLowerCase(Locale.ROOT);
         String regex = "^[a-h][1-8]$";
@@ -449,5 +485,4 @@ public class ChessClient {
 
         return new int[]{rowIndex, colIndex};
     }
-
 }
