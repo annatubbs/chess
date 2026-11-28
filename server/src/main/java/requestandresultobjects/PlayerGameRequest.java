@@ -5,13 +5,13 @@ import chess.ChessGame.TeamColor;
 import services.BadRequestException;
 
 
-public class JoinGameRequest {
+public class PlayerGameRequest {
 
     private final String authToken;
     private final TeamColor playerColor;
     private final int gameID;
 
-    public JoinGameRequest(String authToken, JoinGameHelperInfo joinGameHelperInfo) {
+    public PlayerGameRequest(String authToken, PlayerGameHelperInfo joinGameHelperInfo) {
         try {
             this.authToken = authToken;
             this.playerColor = ChessGame.TeamColor.fromString(joinGameHelperInfo.playerColor);
@@ -33,11 +33,11 @@ public class JoinGameRequest {
         return gameID;
     }
 
-    public static class JoinGameHelperInfo {
+    public static class PlayerGameHelperInfo {
         private final String playerColor;
         private final int gameID;
 
-        public JoinGameHelperInfo(String playerColorStr, int gameID) {
+        public PlayerGameHelperInfo(String playerColorStr, int gameID) {
             this.playerColor = playerColorStr;
             this.gameID = gameID;
         }

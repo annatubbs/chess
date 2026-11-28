@@ -89,13 +89,13 @@ public class GameServerTests extends IsolatedServerTests {
         createGame();
 
         try {
-            JoinGameRequest joinGameRequest = new JoinGameRequest(registerResult.getAuthToken(),
-                    new JoinGameRequest.JoinGameHelperInfo("black", createGameResult.getGameID()));
+            PlayerGameRequest playerGameRequest = new PlayerGameRequest(registerResult.getAuthToken(),
+                    new PlayerGameRequest.PlayerGameHelperInfo("black", createGameResult.getGameID()));
 
-            JoinGameResult joinGameResult = gameService.joinGame(joinGameRequest);
+            PlayerGameResult playerGameResult = gameService.joinGame(playerGameRequest);
 
-            Assertions.assertEquals(ChessGame.TeamColor.BLACK, joinGameResult.getPlayerColor());
-            Assertions.assertEquals(createGameResult.getGameID(), joinGameResult.getGameID());
+            Assertions.assertEquals(ChessGame.TeamColor.BLACK, playerGameResult.getPlayerColor());
+            Assertions.assertEquals(createGameResult.getGameID(), playerGameResult.getGameID());
         } catch (Exception e) {
             System.out.println("Exception in gameServerTests: " + e.getMessage());
         }
@@ -108,16 +108,16 @@ public class GameServerTests extends IsolatedServerTests {
         register();
         createGame();
 
-        JoinGameRequest joinGameRequest = new JoinGameRequest(registerResult.getAuthToken(),
-                new JoinGameRequest.JoinGameHelperInfo("black", createGameResult.getGameID()));
+        PlayerGameRequest playerGameRequest = new PlayerGameRequest(registerResult.getAuthToken(),
+                new PlayerGameRequest.PlayerGameHelperInfo("black", createGameResult.getGameID()));
 
         try {
-            JoinGameResult joinGameResult = gameService.joinGame(joinGameRequest);
+            PlayerGameResult playerGameResult = gameService.joinGame(playerGameRequest);
         } catch (Exception e) {
             System.out.println("Exception in gameServerTests: " + e.getMessage());
         }
 
-        Assertions.assertThrows(AlreadyTakenException.class, () -> gameService.joinGame(joinGameRequest));
+        Assertions.assertThrows(AlreadyTakenException.class, () -> gameService.joinGame(playerGameRequest));
     }
 
     @ParameterizedTest

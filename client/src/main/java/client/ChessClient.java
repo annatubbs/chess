@@ -22,9 +22,10 @@ public class ChessClient {
             Map.entry("play", "Play game: \"play\" <PLAYERCOLOR:black/white> <GAMEID> "),
             Map.entry("observe", "Observe a game: \"observe\" <GAMEID>"),
             Map.entry("board", "Render chess board: \"board\""),
-            Map.entry("options", "See the valid move options for a piece: \"options\" <PIECESQUARE>"),
+            Map.entry("options", "See the valid move options: \"options\" <PIECESQUARE>"),
             Map.entry("move", "Make a move: \"move\" <STARTSQUARE> <ENDSQUARE>"),
-            Map.entry("leave", "Leave current game: \"leave\""),
+            Map.entry("pause", "Pause game: \"pause\""),
+            Map.entry("leave", "Leave game: \"leave\""),
             Map.entry("quit", "Quit: \"quit\""),
             Map.entry("help", "Help: \"help\""));
     private final Map<Character, Integer> rowCharToIntMap = Map.of('a', 1, 'b', 2, 'c', 3,
@@ -88,7 +89,8 @@ public class ChessClient {
             case "board" -> redrawBoard();
             case "options" -> validMoveOptions(params);
             case "move" -> makeMove(params);
-            case "leave" -> leave();
+            case "pause" -> pause();
+            case "leave" -> leaveGame();
             case "quit" -> quit();
             case "clear" -> clear();
             default -> help();
@@ -151,7 +153,7 @@ public class ChessClient {
             return "Please log in to create games.";
         }
         if (clientInfo.getState() != ClientState.LOGGED_IN) {
-            return "Please leave current name to create another";
+            return "Please pause current name to create another";
         }
         if (params.length != 1) {
             return "Incorrect format \n " + inputFormatStrs.get("create");
@@ -209,7 +211,7 @@ public class ChessClient {
             return msg.replaceFirst("\\R$", "") + "\n" + redrawBoard();
 
         } catch (Exception e) {
-            return e.getMessage();
+            return e.getMessage(); // **** Can't give cs jargon!!
         }
     }
 
@@ -218,7 +220,7 @@ public class ChessClient {
             return "Please log in to observe games.";
         }
         if (clientInfo.getState() != ClientState.LOGGED_IN) {
-            return "Please leave current game to observe a different game.";
+            return "Please pause current game to observe a different game.";
         }
         if (params.length != 1) {
             return "Incorrect format \n " + inputFormatStrs.get("observe");
@@ -257,7 +259,7 @@ public class ChessClient {
         if (params.length != 2) {
             return "Incorrect format \n " + inputFormatStrs.get("move");
         }
-        
+
         int[][] indexes = new int[][]{getPieceIndex(params[0]), getPieceIndex(params[1])};
 
         return server.makeMove(clientInfo.authToken, String.valueOf(gameInfo.getGameID()), gameInfo.getPlayerColor(), indexes);
@@ -278,16 +280,51 @@ public class ChessClient {
         return "Options:\n" + highlightBoardStr;
     }
 
-    public String leave() {
+    public String pause() {
+        if (clientInfo.getState() == ClientState.LOGGED_OUT) {
+            return "Not logged in.";
+        } else if (clientInfo.getState() != ClientState.PLAYING) {
+            return "You are not playing a game.";
+        }
+        clientInfo.setState(ClientState.LOGGED_IN);
+        gameInfo = new ClientGameInfo();
+
+        return "Pausing game...";
+    }
+
+    public String leaveGame() {
         if (clientInfo.getState() == ClientState.LOGGED_OUT) {
             return "Not logged in.";
         } else if (clientInfo.getState() == ClientState.LOGGED_IN) {
             return "You are not in a game.";
         }
-        clientInfo.setState(ClientState.LOGGED_IN);
-        gameInfo = new ClientGameInfo();
 
-        return "Leaving game...";
+        if (!wantsToDo("leave the game")) {
+            return "Did not leave the game.";
+        }
+
+        if (clientInfo.getState() == ClientState.OBSERVING) {
+            clientInfo.setState(ClientState.LOGGED_IN);
+            gameInfo = new ClientGameInfo();
+            return "You left the game";
+        }
+
+        // edit game data
+        try {
+            int gameID = gameInfo.getGameID();
+            ArrayList<Map<String, Object>> gameList = getGameList();
+            Map<String, Object> result = server.leave(clientInfo.getAuthToken(),
+                    new String[]{gameInfo.getPlayerColor().toString(), String.valueOf(gameID)});
+
+            String msg = "Left game " + gameInfo.getGameName();
+
+            clientInfo.setState(ClientState.LOGGED_IN);
+            gameInfo = new ClientGameInfo();
+
+            return msg;
+        } catch (Exception e) {
+            return e.getMessage();
+        }
     }
 
     private String quit() {
@@ -296,7 +333,7 @@ public class ChessClient {
     }
 
     private String clear() throws Exception {
-        if (wantsToClear()) {
+        if (wantsToDo("clear the database")) {
             logout();
             server.clear();
             return "Cleared database.";
@@ -316,7 +353,7 @@ public class ChessClient {
                 msg += inputFormatStrs.get(option) + "\n";
             }
         } else if (clientInfo.getState() == ClientState.PLAYING) {
-            for (String option : new String[]{"board", "options", "move", "leave", "quit", "help"}) {
+            for (String option : new String[]{"board", "options", "move", "pause", "quit", "help"}) {
                 msg += inputFormatStrs.get(option) + "\n";
             }
         } else { // OBSERVING
@@ -385,9 +422,9 @@ public class ChessClient {
                 (playerColor == TeamColor.BLACK && username.equals(gameDataMap.get("blackUsername")));
     }
 
-    private boolean wantsToClear() {
+    private boolean wantsToDo(String action) {
         Scanner scanner = new Scanner(System.in);
-        System.out.println("Are you sure you want to clear the database? (y/n)");
+        System.out.println("Are you sure you want to " + action + "? (y/n)");
 
         String line = scanner.nextLine();
         if (line.equalsIgnoreCase("y")) {
@@ -395,7 +432,7 @@ public class ChessClient {
         } else if (line.equalsIgnoreCase("n")) {
             return false;
         } else { // bad input
-            return wantsToClear();
+            return wantsToDo(action);
         }
     }
 

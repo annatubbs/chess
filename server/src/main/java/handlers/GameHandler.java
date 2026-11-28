@@ -6,7 +6,7 @@ import com.google.gson.Gson;
 import server.ChessPieceGson;
 import services.*;
 import requestandresultobjects.CreateGameRequest.GameName;
-import requestandresultobjects.JoinGameRequest.JoinGameHelperInfo;
+import requestandresultobjects.PlayerGameRequest.PlayerGameHelperInfo;
 import requestandresultobjects.MakeMoveRequest.MakeMoveHelperInfo;
 import chess.ChessGame.TeamColor;
 
@@ -47,13 +47,13 @@ public class GameHandler {
     }
 
     public HashMap<String, Object> joinGame(String authToken, String json) throws Exception {
-        JoinGameHelperInfo colorAndID = new Gson().fromJson(json, JoinGameHelperInfo.class);
-        JoinGameRequest joinGameRequest = new JoinGameRequest(authToken, colorAndID);
+        PlayerGameHelperInfo colorAndID = new Gson().fromJson(json, PlayerGameHelperInfo.class);
+        PlayerGameRequest playerGameRequest = new PlayerGameRequest(authToken, colorAndID);
 
-        JoinGameResult joinGameResult = gameService.joinGame(joinGameRequest);
+        PlayerGameResult playerGameResult = gameService.joinGame(playerGameRequest);
 
-        return new HashMap<>(Map.of("playerColor", joinGameResult.getPlayerColor(),
-                "gameID", joinGameResult.getGameID()));
+        return new HashMap<>(Map.of("playerColor", playerGameResult.getPlayerColor(),
+                "gameID", playerGameResult.getGameID()));
     }
 
     public void makeMove(String authToken, String json) throws Exception {
@@ -62,6 +62,16 @@ public class GameHandler {
         MakeMoveRequest makeMoveRequest = new MakeMoveRequest(authToken, makeMoveHelperInfo);
 
         gameService.makeMove(makeMoveRequest);
+    }
+
+    public HashMap<String, Object> leaveGame(String authToken, String json) throws Exception {
+        PlayerGameHelperInfo colorAndID = new Gson().fromJson(json, PlayerGameHelperInfo.class);
+        PlayerGameRequest playerGameRequest = new PlayerGameRequest(authToken, colorAndID);
+
+        PlayerGameResult playerGameResult = gameService.leaveGame(playerGameRequest);
+
+        return new HashMap<>(Map.of("playerColor", playerGameResult.getPlayerColor(),
+                "gameID", playerGameResult.getGameID()));
     }
 
     public void clear() throws Exception {

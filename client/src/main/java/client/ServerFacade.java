@@ -135,6 +135,14 @@ public class ServerFacade {
         return handleResponse(response, Map.class);
     }
 
+    public Map<String, Object> leave(String authToken, String[] params) throws Exception {
+        Map<String, String> body = Map.of("playerColor", params[0], "gameID", params[1]);
+        HttpRequest request = buildRequestWithHeader("PUT", "/leaveGame", authToken, body);
+        HttpResponse<String> response = sendRequest(request);
+
+        return handleResponse(response, Map.class);
+    }
+
     public void clear() throws Exception {
         HttpRequest request = buildRequest("DELETE", "/db", null);
         HttpResponse<String> response = sendRequest(request);

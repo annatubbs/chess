@@ -2,11 +2,11 @@ package requestandresultobjects;
 
 import chess.ChessGame.TeamColor;
 
-public class JoinGameResult {
+public class PlayerGameResult {
     private final TeamColor playerColor;
     private final int gameID;
 
-    public JoinGameResult(TeamColor playerColor, int gameID) {
+    public PlayerGameResult(TeamColor playerColor, int gameID) {
         this.playerColor = playerColor;
         this.gameID = gameID;
     }

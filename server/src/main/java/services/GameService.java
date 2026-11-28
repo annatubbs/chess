@@ -55,21 +55,20 @@ public class GameService {
         return game;
     }
 
-    public JoinGameResult joinGame(JoinGameRequest joinGameRequest) throws Exception {
-        AuthData authData = authDataAccess.getAuth(joinGameRequest.getAuthToken());
-        int gameID = joinGameRequest.getGameID();
-
+    public PlayerGameResult joinGame(PlayerGameRequest playerGameRequest) throws Exception {
+        AuthData authData = authDataAccess.getAuth(playerGameRequest.getAuthToken());
         if (authData == null) {
             throw new UnauthorizedException();
         }
 
+        int gameID = playerGameRequest.getGameID();
         GameData gameData = gameDataAccess.getGameData(gameID);
         if (gameData == null) {
             throw new BadRequestException();
         }
 
         // check if color available
-        ChessGame.TeamColor playerColor = joinGameRequest.getPlayerColor();
+        ChessGame.TeamColor playerColor = playerGameRequest.getPlayerColor();
 
         if (gameData.isTaken(playerColor)) {
             throw new AlreadyTakenException();
@@ -79,7 +78,7 @@ public class GameService {
 
         gameDataAccess.updateGame(gameData);
 
-        return new JoinGameResult(playerColor, joinGameRequest.getGameID());
+        return new PlayerGameResult(playerColor, playerGameRequest.getGameID());
     }
 
     public void makeMove(MakeMoveRequest makeMoveRequest) throws Exception {
@@ -96,6 +95,30 @@ public class GameService {
         gameData.switchTeamTurn();
 
         gameDataAccess.updateGame(gameData);
+    }
+
+    public PlayerGameResult leaveGame(PlayerGameRequest playerGameRequest) throws Exception {
+        AuthData authData = authDataAccess.getAuth(playerGameRequest.getAuthToken());
+        if (authData == null) {
+            throw new UnauthorizedException();
+        }
+
+        int gameID = playerGameRequest.getGameID();
+        GameData gameData = gameDataAccess.getGameData(gameID);
+        if (gameData == null) {
+            throw new BadRequestException();
+        }
+
+        // check if color available
+        ChessGame.TeamColor playerColor = playerGameRequest.getPlayerColor();
+
+        if (!gameData.isTaken(playerColor)) {
+            throw new BadRequestException();
+        }
+        gameData.emptyTeamColor(playerColor);
+        gameDataAccess.updateGame(gameData);
+
+        return new PlayerGameResult(playerColor, playerGameRequest.getGameID());
     }
 
     public void clear() throws Exception {

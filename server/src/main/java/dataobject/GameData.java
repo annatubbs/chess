@@ -73,6 +73,14 @@ public class GameData {
         }
     }
 
+    public void emptyTeamColor(ChessGame.TeamColor color) {
+        if (color == ChessGame.TeamColor.BLACK) {
+            blackUsername = null;
+        } else { // wants white team
+            whiteUsername = null;
+        }
+    }
+
     public GameData deepCopy() {
         return new GameData(gameID, blackUsername, whiteUsername, gameName, game);
     }
