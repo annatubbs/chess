@@ -1,7 +1,6 @@
-package client;
+package client.server;
 
 import chess.*;
-import com.google.gson.*;
 
 import java.util.ArrayList;
 import java.util.Collection;

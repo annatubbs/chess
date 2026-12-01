@@ -1,4 +1,4 @@
-package client;
+package client.clientprograminfo;
 
 public enum ClientState {
     LOGGED_OUT,

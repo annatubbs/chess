@@ -1,7 +1,11 @@
 package client;
 
 import chess.ChessGame.TeamColor;
-import chess.ChessPiece;
+import client.clientprograminfo.ClientGameInfo;
+import client.clientprograminfo.ClientInfo;
+import client.clientprograminfo.ClientState;
+import client.clientprograminfo.InputStrsMap;
+import client.server.ServerFacade;
 import client.websocket.WebSocketFacade;
 
 import java.util.*;
@@ -12,31 +16,14 @@ import static ui.EscapeSequences.*;
 
 public class ChessClient {
     private final ServerFacade server;
-    private final WebSocketFacade webSocketFacade;
+    private final WebSocketFacade ws;
     private ClientInfo clientInfo;
     private ClientGameInfo gameInfo;
     private boolean stopProg;
-    private final Map<String, String> inputFormatStrs = Map.ofEntries(
-            Map.entry("login", "Login as an existing user: \"login\" <USERNAME> <PASSWORD>"),
-            Map.entry("register", "Register as a new user: \"register\" <USERNAME> <PASSWORD> <EMAIL>"),
-            Map.entry("logout", "Logout: \"logout\""),
-            Map.entry("create", "Create game: \"create\" <GAMENAME>"),
-            Map.entry("list", "List all games: \"list\""),
-            Map.entry("play", "Play game: \"play\" <PLAYERCOLOR:black/white> <GAMEID> "),
-            Map.entry("observe", "Observe a game: \"observe\" <GAMEID>"),
-            Map.entry("board", "Render chess board: \"board\""),
-            Map.entry("options", "See the valid move options: \"options\" <PIECESQUARE>"),
-            Map.entry("move", "Make a move: \"move\" <STARTSQUARE> <ENDSQUARE>"),
-            Map.entry("pause", "Pause game: \"pause\""),
-            Map.entry("leave", "Leave game: \"leave\""),
-            Map.entry("quit", "Quit: \"quit\""),
-            Map.entry("help", "Help: \"help\""));
-    private final Map<Character, Integer> rowCharToIntMap = Map.of('a', 1, 'b', 2, 'c', 3,
-            'd', 4, 'e', 5, 'f', 6, 'g', 7, 'h', 8);
 
     public ChessClient(String serverUrl) {
         server = new ServerFacade(serverUrl);
-        webSocketFacade = new WebSocketFacade(serverUrl, this);
+        ws = new WebSocketFacade(serverUrl, this);
 
         clientInfo = new ClientInfo();
         gameInfo = new ClientGameInfo();
@@ -105,7 +92,7 @@ public class ChessClient {
             return "Already logged in.";
         }
         if (params.length != 3) {
-            return "Incorrect format\n " + inputFormatStrs.get("register");
+            return "Incorrect format\n " + InputStrsMap.userCommandMap.get("register");
         }
 
         try {
@@ -124,7 +111,7 @@ public class ChessClient {
         }
 
         if (params.length != 2) {
-            return "Incorrect format\n " + inputFormatStrs.get("login");
+            return "Incorrect format\n " + InputStrsMap.userCommandMap.get("login");
         }
 
         try {
@@ -159,7 +146,7 @@ public class ChessClient {
             return "Please pause current name to create another";
         }
         if (params.length != 1) {
-            return "Incorrect format \n " + inputFormatStrs.get("create");
+            return "Incorrect format \n " + InputStrsMap.userCommandMap.get("create");
         }
 
         try {
@@ -189,7 +176,7 @@ public class ChessClient {
             return "Please log in to play games.";
         }
         if (params.length != 2) {
-            return "Incorrect format \n " + inputFormatStrs.get("play");
+            return "Incorrect format \n " + InputStrsMap.userCommandMap.get("play");
         }
         try {
             TeamColor playerColor = TeamColor.fromString(params[0]);
@@ -226,7 +213,7 @@ public class ChessClient {
             return "Please pause current game to observe a different game.";
         }
         if (params.length != 1) {
-            return "Incorrect format \n " + inputFormatStrs.get("observe");
+            return "Incorrect format \n " + InputStrsMap.userCommandMap.get("observe");
         }
         try {
             String gameIndex = params[0]; // use index to get game's data
@@ -260,13 +247,13 @@ public class ChessClient {
             return "You are not in a game";
         }
         if (params.length != 2) {
-            return "Incorrect format \n " + inputFormatStrs.get("move");
+            return "Incorrect format \n " + InputStrsMap.userCommandMap.get("move");
         }
 
         int[][] indexes = new int[][]{getPieceIndex(params[0]), getPieceIndex(params[1])};
 
         assert indexes[1] != null;
-        switch (server.checkMove(clientInfo.authToken, String.valueOf(gameInfo.getGameID()), gameInfo.getPlayerColor(), indexes)) {
+        switch (server.checkMove(clientInfo.getAuthToken(), String.valueOf(gameInfo.getGameID()), gameInfo.getPlayerColor(), indexes)) {
             case WRONG_TURN:
                 return "It's not your turn.";
             case WRONG_TEAM:
@@ -275,11 +262,11 @@ public class ChessClient {
                 return "Invalid move.";
             case VALID_PROMOTION:
                 PieceType promotionPiece = getPromotionPiece();
-                return server.makePromotionMove(clientInfo.authToken, String.valueOf(gameInfo.getGameID()),
+                return server.makePromotionMove(clientInfo.getAuthToken(), String.valueOf(gameInfo.getGameID()),
                         gameInfo.getPlayerColor(), indexes, promotionPiece);
         }
         //       VALID
-        return server.makeNormalMove(clientInfo.authToken, String.valueOf(gameInfo.getGameID()),
+        return server.makeNormalMove(clientInfo.getAuthToken(), String.valueOf(gameInfo.getGameID()),
                 gameInfo.getPlayerColor(), indexes);
     }
 
@@ -288,7 +275,7 @@ public class ChessClient {
             return "You are not in a game";
         }
         if (params.length != 1) {
-            return "Incorrect format \n " + inputFormatStrs.get("options");
+            return "Incorrect format \n " + InputStrsMap.userCommandMap.get("options");
         }
 
         int[] pieceIndex = getPieceIndex(params[0]);
@@ -363,19 +350,19 @@ public class ChessClient {
         String msg = SET_TEXT_BOLD + "Options:" + SET_TEXT_FAINT + "\n";
         if (clientInfo.getState() == ClientState.LOGGED_OUT) {
             for (String option : new String[]{"login", "register", "list", "quit", "help"}) {
-                msg += inputFormatStrs.get(option) + "\n";
+                msg += InputStrsMap.userCommandMap.get(option) + "\n";
             }
         } else if (clientInfo.getState() == ClientState.LOGGED_IN) {
             for (String option : new String[]{"logout", "create", "list", "play", "quit", "help"}) {
-                msg += inputFormatStrs.get(option) + "\n";
+                msg += InputStrsMap.userCommandMap.get(option) + "\n";
             }
         } else if (clientInfo.getState() == ClientState.PLAYING) {
             for (String option : new String[]{"board", "options", "move", "pause", "quit", "help"}) {
-                msg += inputFormatStrs.get(option) + "\n";
+                msg += InputStrsMap.userCommandMap.get(option) + "\n";
             }
         } else { // OBSERVING
             for (String option : new String[]{"logout", "board", "leave", "quit", "help"}) {
-                msg += inputFormatStrs.get(option) + "\n";
+                msg += InputStrsMap.userCommandMap.get(option) + "\n";
             }
         }
 
@@ -481,7 +468,7 @@ public class ChessClient {
 
         char[] posChars = positionName.toCharArray();
         int rowIndex = posChars[1] - '0';
-        int colIndex = rowCharToIntMap.get(posChars[0]);
+        int colIndex = InputStrsMap.rowCharToIntMap.get(posChars[0]);
 
         return new int[]{rowIndex, colIndex};
     }

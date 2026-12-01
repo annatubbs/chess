@@ -1,6 +1,7 @@
 package client;
 
 import chess.ChessGame;
+import client.server.ServerFacade;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.*;
 import server.Server;

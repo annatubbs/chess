@@ -1,4 +1,4 @@
-package client;
+package client.clientprograminfo;
 
 public enum MoveState {
     WRONG_TURN,

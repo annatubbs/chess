@@ -1,9 +1,9 @@
-package client;
+package client.clientprograminfo;
 
 public class ClientInfo {
-    String username;
-    String authToken;
-    ClientState state;
+    private String username;
+    private String authToken;
+    private ClientState state;
 
     public ClientInfo() {
         username = "";

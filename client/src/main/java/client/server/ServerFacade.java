@@ -1,6 +1,8 @@
-package client;
+package client.server;
 
 import chess.*;
+import client.ResponseException;
+import client.clientprograminfo.MoveState;
 import com.google.gson.*;
 
 import java.net.URI;
@@ -16,7 +18,7 @@ import chess.ChessGame.TeamColor;
 import chess.ChessPiece.PieceType;
 import server.ChessPieceGson;
 
-import static client.MoveState.*;
+import static client.clientprograminfo.MoveState.*;
 
 
 public class ServerFacade {
