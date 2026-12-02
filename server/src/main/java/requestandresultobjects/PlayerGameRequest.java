@@ -11,11 +11,11 @@ public class PlayerGameRequest {
     private final TeamColor playerColor;
     private final int gameID;
 
-    public PlayerGameRequest(String authToken, PlayerGameHelperInfo joinGameHelperInfo) {
+    public PlayerGameRequest(String authToken, PlayerGameHelperInfo playerGameHelperInfo) {
         try {
             this.authToken = authToken;
-            this.playerColor = ChessGame.TeamColor.fromString(joinGameHelperInfo.playerColor);
-            this.gameID = joinGameHelperInfo.gameID;
+            this.playerColor = ChessGame.TeamColor.fromString(playerGameHelperInfo.playerColor);
+            this.gameID = playerGameHelperInfo.gameID;
         } catch (Exception e) {
             throw new BadRequestException(e);
         }

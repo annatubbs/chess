@@ -6,7 +6,9 @@ import client.clientprograminfo.ClientInfo;
 import client.clientprograminfo.ClientState;
 import client.clientprograminfo.InputStrsMap;
 import client.server.ServerFacade;
+import client.websocket.NotificationHandler;
 import client.websocket.WebSocketFacade;
+import websocket.messages.ServerMessage;
 
 import java.util.*;
 
@@ -14,7 +16,7 @@ import chess.ChessPiece.PieceType;
 
 import static ui.EscapeSequences.*;
 
-public class ChessClient {
+public class ChessClient implements NotificationHandler {
     private final ServerFacade server;
     private final WebSocketFacade ws;
     private ClientInfo clientInfo;
@@ -61,6 +63,10 @@ public class ChessClient {
             System.out.println("Server Error - quitting program..");
             stopProg = true;
         }
+    }
+
+    public void notify(ServerMessage serverMessage) { // *****new thing
+        System.out.println("Server Message: " + serverMessage.getMessage());
     }
 
     private String eval(String input) throws Exception {
@@ -195,6 +201,10 @@ public class ChessClient {
                     gameDataMap.get("gameName").toString(), ClientGameInfo.Role.PLAYER,
                     TeamColor.fromString(params[0]));
 
+            // websocket
+            ws.joinGame(clientInfo.getAuthToken(), ((Double) gameDataMap.get("gameID")).intValue(), clientInfo.getUsername(),
+                    gameInfo.getPlayerColor());
+
             String msg = "Playing " + formatGameDataStr(gameDataMap.get("gameName").toString(),
                     switchNullToEmptyObj(gameDataMap.get("whiteUsername")),
                     switchNullToEmptyObj(gameDataMap.get("blackUsername"))) + "\n";
@@ -224,7 +234,11 @@ public class ChessClient {
             clientInfo.setState(ClientState.OBSERVING);
             gameInfo = new ClientGameInfo(gameID, gameName, ClientGameInfo.Role.OBSERVER);
 
-            return "Observing:\n" + redrawBoard();
+            // websocket
+            ws.joinGame(clientInfo.getAuthToken(), ((Double) gameDataMap.get("gameID")).intValue(),
+                    clientInfo.getUsername(), null);
+
+            return "Observing " + redrawBoard();
         } catch (Exception e) {
             return e.getMessage();
         }

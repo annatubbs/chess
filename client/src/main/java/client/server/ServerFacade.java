@@ -17,6 +17,7 @@ import java.net.http.HttpRequest.Builder;
 import chess.ChessGame.TeamColor;
 import chess.ChessPiece.PieceType;
 import server.ChessPieceGson;
+import ui.UIBoardStringMaker;
 
 import static client.clientprograminfo.MoveState.*;
 

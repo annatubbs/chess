@@ -1,6 +1,7 @@
 package services;
 
 import dataaccess.DataAccess;
+import server.websocket.WebSocketHandler;
 
 public class Service {
     private final UserService userService;

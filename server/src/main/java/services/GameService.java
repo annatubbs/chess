@@ -5,6 +5,7 @@ import chess.ChessGame;
 import dataobject.*;
 import dataaccess.*;
 import requestandresultobjects.CreateGameRequest;
+import server.websocket.WebSocketHandler;
 
 import java.util.ArrayList;
 

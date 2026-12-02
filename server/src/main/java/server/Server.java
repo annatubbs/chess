@@ -26,13 +26,13 @@ public class Server {
 
     public Server() throws RuntimeException {
         try {
+            webSocketHandler = new WebSocketHandler();
             DataTransfer dataTransfer = new SQLDataTransfer();
             Service service = new Service(new DataAccess(dataTransfer));
             Handler handler = new Handler(service);
             userHandler = handler.getUserHandler();
             gameHandler = handler.getGameHandler();
 
-            webSocketHandler = new WebSocketHandler();
             javalin = Javalin.create(config -> config.staticFiles.add("web"));
 
             // each request takes url path and handler

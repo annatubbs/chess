@@ -6,6 +6,7 @@ import handlers.GameHandler;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
+import server.websocket.WebSocketHandler;
 import services.AlreadyTakenException;
 import services.BadRequestException;
 import services.GameService;
