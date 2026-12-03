@@ -2,6 +2,7 @@ package dataobject;
 
 import chess.ChessBoard;
 import chess.ChessGame;
+import chess.InvalidMoveException;
 
 import java.io.*;
 
@@ -12,6 +13,7 @@ public class GameData {
     private String whiteUsername;
     private final String gameName;
     private ChessGame game;
+    private ChessGame.TeamColor winner;
 
     public GameData(int gameID, String blackUsername, String whiteUsername, String gameName) {
         this.gameID = gameID;
@@ -19,6 +21,7 @@ public class GameData {
         this.whiteUsername = whiteUsername;
         this.gameName = gameName;
         this.game = new ChessGame();
+        this.winner = null;
     }
 
     public GameData(int gameID, String blackUsername, String whiteUsername, String gameName, ChessGame game) {
@@ -27,6 +30,22 @@ public class GameData {
         this.whiteUsername = whiteUsername;
         this.gameName = gameName;
         this.game = game;
+        this.winner = null;
+    }
+
+    public GameData(int gameID, String blackUsername, String whiteUsername, String gameName, ChessGame game,
+                    String winnerStr) {
+        this.gameID = gameID;
+        this.blackUsername = blackUsername;
+        this.whiteUsername = whiteUsername;
+        this.gameName = gameName;
+        this.game = game;
+
+        if (winnerStr.isEmpty()) {
+            this.winner = null;
+        } else {
+            this.winner = ChessGame.TeamColor.fromString(winnerStr);
+        }
     }
 
     public int getGameID() {
@@ -49,6 +68,14 @@ public class GameData {
         return game;
     }
 
+    public String getWinnerTeamStr() {
+        if (winner == null) {
+            return "";
+        } else {
+            return winner.toString();
+        }
+    }
+
     public void setGameBoard(ChessBoard board) {
         game.setBoard(board);
     }
@@ -56,6 +83,14 @@ public class GameData {
     public void switchTeamTurn() {
         game.setTeamTurn(game.getTeamTurn().opposite());
     }
+
+    public void setGameWinner(ChessGame.TeamColor winner) throws InvalidMoveException {
+        if (this.winner != null) {
+            throw new InvalidMoveException("Game is already over.");
+        }
+        this.winner = winner;
+    }
+
 
     public boolean isTaken(ChessGame.TeamColor color) {
         if (color == ChessGame.TeamColor.BLACK) {
@@ -82,6 +117,11 @@ public class GameData {
     }
 
     public GameData deepCopy() {
-        return new GameData(gameID, blackUsername, whiteUsername, gameName, game);
+        if (winner == null) {
+            return new GameData(gameID, blackUsername, whiteUsername, gameName, game);
+        } else {
+            return new GameData(gameID, blackUsername, whiteUsername, gameName, game, winner.toString());
+
+        }
     }
 }

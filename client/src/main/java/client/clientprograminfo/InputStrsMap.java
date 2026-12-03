@@ -19,6 +19,7 @@ public class InputStrsMap {
             Map.entry("move", "Make a move: \"move\" <STARTSQUARE> <ENDSQUARE>"),
             Map.entry("pause", "Pause game: \"pause\""),
             Map.entry("leave", "Leave game: \"leave\""),
+            Map.entry("resign", "Resign game: \"resign\""),
             Map.entry("quit", "Quit: \"quit\""),
             Map.entry("help", "Help: \"help\""));
 

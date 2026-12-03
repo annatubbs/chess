@@ -66,7 +66,7 @@ public class ChessClient implements NotificationHandler {
     }
 
     public void notify(ServerMessage serverMessage) { // *****new thing
-        System.out.println("Server Message: " + serverMessage.getMessage());
+        System.out.println("Notification: " + serverMessage.getMessage());
     }
 
     private String eval(String input) throws Exception {
@@ -87,6 +87,7 @@ public class ChessClient implements NotificationHandler {
             case "move" -> makeMove(params);
             case "pause" -> pause();
             case "leave" -> leaveGame();
+            case "resign" -> resign();
             case "quit" -> quit();
             case "clear" -> clear();
             default -> help();
@@ -157,7 +158,7 @@ public class ChessClient implements NotificationHandler {
 
         try {
             Map<String, String> result = server.create(clientInfo.getAuthToken(), params);
-            return "Created " + formatGameDataStr(params[0], "", "");
+            return "Created " + formatGameDataStr(params[0], "", "", "");
         } catch (ResponseException e) {
             return e.getMessage();
         }
@@ -207,7 +208,7 @@ public class ChessClient implements NotificationHandler {
 
             String msg = "Playing " + formatGameDataStr(gameDataMap.get("gameName").toString(),
                     switchNullToEmptyObj(gameDataMap.get("whiteUsername")),
-                    switchNullToEmptyObj(gameDataMap.get("blackUsername"))) + "\n";
+                    switchNullToEmptyObj(gameDataMap.get("blackUsername")), "") + "\n";
             return msg.replaceFirst("\\R$", "") + "\n" + redrawBoard();
 
         } catch (Exception e) {
@@ -330,11 +331,35 @@ public class ChessClient implements NotificationHandler {
 
         try {
             int gameID = gameInfo.getGameID();
-            ArrayList<Map<String, Object>> gameList = getGameList();
             Map<String, Object> result = server.leave(clientInfo.getAuthToken(),
                     new String[]{gameInfo.getPlayerColor().toString(), String.valueOf(gameID)});
 
             String msg = "Left game " + gameInfo.getGameName();
+
+            clientInfo.setState(ClientState.LOGGED_IN);
+            gameInfo = new ClientGameInfo();
+
+            return msg;
+        } catch (Exception e) {
+            return e.getMessage();
+        }
+    }
+
+    public String resign() {
+        if (clientInfo.getState() == ClientState.LOGGED_OUT) {
+            return "Not logged in.";
+        } else if (clientInfo.getState() != ClientState.PLAYING) {
+            return "You are not playing a game.";
+        }
+
+        if (!wantsToDo("resign")) {
+            return "Did not resign.";
+        }
+
+        try {
+            server.resign(clientInfo.getAuthToken(), gameInfo.getGameID(), gameInfo.getPlayerColor());
+
+            String msg = "Resigned from game " + gameInfo.getGameName();
 
             clientInfo.setState(ClientState.LOGGED_IN);
             gameInfo = new ClientGameInfo();
@@ -371,7 +396,7 @@ public class ChessClient implements NotificationHandler {
                 msg += InputStrsMap.userCommandMap.get(option) + "\n";
             }
         } else if (clientInfo.getState() == ClientState.PLAYING) {
-            for (String option : new String[]{"board", "options", "move", "pause", "quit", "help"}) {
+            for (String option : new String[]{"board", "options", "move", "pause", "resign", "quit", "help"}) {
                 msg += InputStrsMap.userCommandMap.get(option) + "\n";
             }
         } else { // OBSERVING
@@ -405,10 +430,16 @@ public class ChessClient implements NotificationHandler {
         }
     }
 
-    private String formatGameDataStr(String gameName, String whiteUserName, String blackUserName) {
-        return "game: " + gameName + "\n" +
+    private String formatGameDataStr(String gameName, String whiteUserName, String blackUserName, String winner) {
+        String str = "game: " + gameName + "\n" +
                 "\tWHITE_PLAYER: " + switchNullToEmptyStr(whiteUserName) + "\n" +
                 "\tBLACK_PLAYER: " + switchNullToEmptyStr(blackUserName) + "\n";
+
+        if (!winner.isEmpty()) {
+            return str += "\t  winner: " + winner + "\n";
+        }
+
+        return str;
     }
 
     private String gameListToString(ArrayList<Map<String, Object>> gameList) {
@@ -418,7 +449,9 @@ public class ChessClient implements NotificationHandler {
             gameListStr += String.valueOf(index) + ". " +
                     formatGameDataStr(String.valueOf(gameDataMap.get("gameName")),
                             switchNullToEmptyObj(gameDataMap.get("whiteUsername")),
-                            switchNullToEmptyObj(gameDataMap.get("blackUsername")));
+                            switchNullToEmptyObj(gameDataMap.get("blackUsername")),
+                            switchNullToEmptyObj(gameDataMap.get("winner"))
+                    );
             index++;
         }
         return gameListStr.replaceFirst("\\R$", "");

@@ -168,14 +168,15 @@ public class SQLDataTransfer implements DataTransfer {
     public GameData getGameData(int gameID) throws DataAccessException {
         try (Connection conn = DatabaseManager.getConnection()) {
             PreparedStatement preparedStatement = conn.prepareStatement(
-                    "SELECT gameID, gameName, whiteUsername, blackUsername, game FROM gameDataTable WHERE gameID=?");
+                    "SELECT gameID, gameName, whiteUsername, blackUsername, game, winner FROM gameDataTable WHERE " +
+                            "gameID=?");
             preparedStatement.setInt(1, gameID);
 
             ResultSet rs = preparedStatement.executeQuery();
             rs.next();
             return new GameData(rs.getInt("gameID"), rs.getString("blackUsername"),
                     rs.getString("whiteUsername"), rs.getString("gameName"),
-                    new ChessGame(rs.getBytes("game")));
+                    new ChessGame(rs.getBytes("game")), rs.getString("winner"));
         } catch (Exception e) {
             throw new DataAccessException(e.getMessage());
         }
@@ -198,12 +199,14 @@ public class SQLDataTransfer implements DataTransfer {
     public void addGameData(GameData gameData) throws DataAccessException {
         try (Connection conn = DatabaseManager.getConnection()) {
             PreparedStatement preparedStatement = conn.prepareStatement(
-                    "INSERT INTO gameDataTable (gameID,blackUsername,whiteUsername,gameName,game) VALUES (?,?,?,?,?)");
+                    "INSERT INTO gameDataTable (gameID,blackUsername,whiteUsername,gameName,game,winner) VALUES " +
+                            "(?,?,?,?,?,?)");
             preparedStatement.setInt(1, gameData.getGameID());
             preparedStatement.setString(2, gameData.getBlackUsername());
             preparedStatement.setString(3, gameData.getWhiteUsername());
             preparedStatement.setString(4, gameData.getGameName());
             preparedStatement.setBytes(5, gameData.getChessGame().getGameSerialized());
+            preparedStatement.setString(6, gameData.getWinnerTeamStr());
 
             preparedStatement.executeUpdate();
         } catch (Exception e) {
@@ -214,11 +217,12 @@ public class SQLDataTransfer implements DataTransfer {
     public void updateGameData(GameData gameData) throws DataAccessException {
         try (Connection conn = DatabaseManager.getConnection()) {
             PreparedStatement preparedStatement = conn.prepareStatement(
-                    "UPDATE gameDataTable SET blackUsername=?, whiteUsername=?, game=? WHERE gameID=?");
+                    "UPDATE gameDataTable SET blackUsername=?, whiteUsername=?, game=?, winner=? WHERE gameID=?");
             preparedStatement.setString(1, gameData.getBlackUsername());
             preparedStatement.setString(2, gameData.getWhiteUsername());
             preparedStatement.setBytes(3, gameData.getChessGame().getGameSerialized());
-            preparedStatement.setInt(4, gameData.getGameID());
+            preparedStatement.setString(4, gameData.getWinnerTeamStr());
+            preparedStatement.setInt(5, gameData.getGameID());
 
             preparedStatement.executeUpdate();
         } catch (Exception e) {
@@ -247,7 +251,8 @@ public class SQLDataTransfer implements DataTransfer {
               `blackUsername` varchar(256),
               `whiteUsername` varchar(256),
               `gameName` varchar(256) NOT NULL,
-              `game` VARBINARY(10000) NOT NULL
+              `game` VARBINARY(10000) NOT NULL,
+              `winner` varchar(256)
             );
             """
     };

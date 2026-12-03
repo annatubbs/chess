@@ -8,6 +8,7 @@ import services.*;
 import requestandresultobjects.CreateGameRequest.GameName;
 import requestandresultobjects.PlayerGameRequest.PlayerGameHelperInfo;
 import requestandresultobjects.MakeMoveRequest.MakeMoveHelperInfo;
+import requestandresultobjects.EndGameRequest;
 import chess.ChessGame.TeamColor;
 
 import java.util.HashMap;
@@ -72,6 +73,13 @@ public class GameHandler {
 
         return new HashMap<>(Map.of("playerColor", playerGameResult.getPlayerColor(),
                 "gameID", playerGameResult.getGameID()));
+    }
+
+    public void endGame(String authToken, String json) throws Exception {
+        EndGameRequest.EndGameHelperInfo endGameHelperInfo = new Gson().fromJson(json,
+                EndGameRequest.EndGameHelperInfo.class);
+        EndGameRequest endGameRequest = new EndGameRequest(authToken, endGameHelperInfo);
+        gameService.endGame(endGameRequest);
     }
 
     public void clear() throws Exception {

@@ -1,5 +1,7 @@
 package chess;
 
+import services.BadRequestException;
+
 import java.io.*;
 import java.util.*;
 
@@ -13,6 +15,7 @@ public class ChessGame implements Serializable {
     private TeamColor teamTurn;
     private ChessBoard board;
     private ArrayList<ChessBoard> boardHistory;
+//    private TeamColor winner;
 
     public ChessGame() {
         teamTurn = TeamColor.WHITE;
@@ -22,6 +25,8 @@ public class ChessGame implements Serializable {
 
         boardHistory = new ArrayList<>();
         boardHistory.add(board.deepCopy());
+
+//        winner = null;
     }
 
     public ChessGame(byte[] byteArray) throws Exception {
@@ -49,6 +54,13 @@ public class ChessGame implements Serializable {
     public void setTeamTurn(TeamColor team) {
         teamTurn = team;
     }
+
+//    public void setWinner(TeamColor winner) throws InvalidMoveException {
+//        if (this.winner != null) {
+//            throw new InvalidMoveException("Game is already over.");
+//        }
+//        this.winner = winner;
+//    }
 
     /**
      * Enum identifying the 2 possible teams in a chess game

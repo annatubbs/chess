@@ -122,6 +122,31 @@ public class GameService {
         return new PlayerGameResult(playerColor, playerGameRequest.getGameID());
     }
 
+    public void endGame(EndGameRequest endGameRequest) throws Exception {
+        AuthData authData = authDataAccess.getAuth(endGameRequest.getAuthToken());
+        if (authData == null) {
+            throw new UnauthorizedException();
+        }
+
+        int gameID = endGameRequest.getGameID();
+        GameData gameData = gameDataAccess.getGameData(gameID);
+        if (gameData == null) {
+            throw new BadRequestException();
+        }
+
+        // check if color available
+        if (!gameData.isTaken(endGameRequest.getResigningTeam())) {
+            throw new BadRequestException();
+        }
+        try {
+            gameData.setGameWinner(endGameRequest.getWinningTeam());
+        } catch (Exception e) {
+            throw new BadRequestException(e);
+        }
+        gameDataAccess.updateGame(gameData);
+    }
+
+
     public void clear() throws Exception {
         gameDataAccess.clearData();
     }

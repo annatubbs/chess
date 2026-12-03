@@ -45,6 +45,7 @@ public class Server {
             javalin.put("/game", this::joinGame);
             javalin.put("/gamePlay", this::makeMove);
             javalin.put("/leaveGame", this::leaveGame);
+            javalin.put("/endGame", this::resign);
             javalin.delete("/db", this::clearDb);
             javalin.ws("/ws", ws -> {
                 ws.onConnect(webSocketHandler);
@@ -215,6 +216,26 @@ public class Server {
             ctx.status(200);
             ctx.contentType("application/json");
             ctx.result(new Gson().toJson(resultMap));
+        } catch (BadRequestException e) {
+            ctx.status(400);
+            ctx.json(new Gson().toJson(Map.of("message", e.getMessage())));
+        } catch (UnauthorizedException e) {
+            ctx.status(401);
+            ctx.json(new Gson().toJson(Map.of("message", e.getMessage())));
+        } catch (AlreadyTakenException e) {
+            ctx.status(403);
+            ctx.json(new Gson().toJson(Map.of("message", e.getMessage())));
+        } catch (DataAccessException e) {
+            ctx.status(500);
+            ctx.json(new Gson().toJson(Map.of("message", e.getMessage())));
+        }
+    }
+
+    private void resign(Context ctx) throws Exception {
+        try {
+            gameHandler.endGame(ctx.header("Authorization"), ctx.body());
+
+            ctx.status(200);
         } catch (BadRequestException e) {
             ctx.status(400);
             ctx.json(new Gson().toJson(Map.of("message", e.getMessage())));
