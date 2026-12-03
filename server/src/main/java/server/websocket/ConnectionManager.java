@@ -36,7 +36,7 @@ public class ConnectionManager {
 
         for (Session s : connections.values()) {
             if (s.isOpen()) {
-                if (s.equals(excludeSession)) { //******************CHANGE THIS*************************************************************!!!!!!!!!
+                if (!s.equals(excludeSession)) { //******************CHANGE THIS*************************************************************!!!!!!!!!
                     s.getRemote().sendString(msg); // >WebSocketFacade.onMessage()
                 }
             }

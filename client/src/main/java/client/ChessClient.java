@@ -66,7 +66,8 @@ public class ChessClient implements NotificationHandler {
     }
 
     public void notify(ServerMessage serverMessage) { // *****new thing
-        System.out.println("Notification: " + serverMessage.getMessage());
+        System.out.println("\nNotification: " + serverMessage.getMessage());
+        System.out.println(printPrompt());
     }
 
     private String eval(String input) throws Exception {
@@ -296,8 +297,8 @@ public class ChessClient implements NotificationHandler {
         }
 
         int[] pieceIndex = getPieceIndex(params[0]);
-        String highlightBoardStr = server.getValidMoveBoard(clientInfo.getAuthToken(), String.valueOf(gameInfo.getGameID()),
-                gameInfo.getPlayerColor(), pieceIndex);
+        String highlightBoardStr = server.getValidMoveBoard(clientInfo.getAuthToken(),
+                String.valueOf(gameInfo.getGameID()), gameInfo.getPlayerColor(), pieceIndex);
 
         return "Options:\n" + highlightBoardStr;
     }
@@ -325,23 +326,25 @@ public class ChessClient implements NotificationHandler {
             return "Did not leave the game.";
         }
 
-        if (clientInfo.getState() == ClientState.OBSERVING) {
-            clientInfo.setState(ClientState.LOGGED_IN);
-            gameInfo = new ClientGameInfo();
-            return "You left the game";
-        }
-
         try {
-            int gameID = gameInfo.getGameID();
-            Map<String, Object> result = server.leave(clientInfo.getAuthToken(),
-                    new String[]{gameInfo.getPlayerColor().toString(), String.valueOf(gameID)});
+            String resultMsg;
+            if (clientInfo.getState() == ClientState.OBSERVING) {
+                clientInfo.setState(ClientState.LOGGED_IN);
+                gameInfo = new ClientGameInfo();
 
-            String msg = "Left game " + gameInfo.getGameName();
+                resultMsg = "You left the game";
+            } else {
+                int gameID = gameInfo.getGameID();
+                Map<String, Object> result = server.leave(clientInfo.getAuthToken(),
+                        new String[]{gameInfo.getPlayerColor().toString(), String.valueOf(gameID)});
 
+                resultMsg = "Left game " + gameInfo.getGameName();
+            }
+            ws.leave(clientInfo.getAuthToken(), gameInfo.getGameID(), clientInfo.getUsername());
             clientInfo.setState(ClientState.LOGGED_IN);
             gameInfo = new ClientGameInfo();
 
-            return msg;
+            return resultMsg;
         } catch (Exception e) {
             return e.getMessage();
         }

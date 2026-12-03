@@ -31,7 +31,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
                 case CONNECT -> joinGame(command.getAuthToken(), command.getGameID(), command.getUsername(),
                         command.getPlayerColor(), ctx.session);
 //                case MAKE_MOVE -> exit(action.visitorName(), ctx.session);
-//                case LEAVE -> exit(action.visitorName(), ctx.session);
+                case LEAVE -> leave(command.getAuthToken(), command.getGameID(), command.getUsername(), ctx.session);
                 case RESIGN -> resign(command.getAuthToken(), command.getGameID(), command.getUsername(),
                         command.getPlayerColor(), ctx.session);
             }
@@ -66,6 +66,12 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         games.removePlayer(gameID, username, session);
         String message = username + " resigned. " + resigningTeam.opposite().toString() + " wins!";
         games.broadcast(gameID, session, new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION, message));
+    }
+
+    public void leave(String authToken, int gameID, String username, Session session) throws Exception {
+        games.removePlayer(gameID, username, session);
+        games.broadcast(gameID, session, new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION,
+                username + " left the game. "));
     }
 
 }

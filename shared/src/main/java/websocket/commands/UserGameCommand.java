@@ -27,6 +27,14 @@ public class UserGameCommand {
         this.playerColor = playerColor;
     }
 
+    public UserGameCommand(CommandType commandType, String authToken, Integer gameID, String username) {
+        this.commandType = commandType;
+        this.authToken = authToken;
+        this.gameID = gameID;
+        this.username = username;
+        this.playerColor = null;
+    }
+
     public enum CommandType {
         CONNECT,
         MAKE_MOVE,
