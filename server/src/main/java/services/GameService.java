@@ -65,7 +65,10 @@ public class GameService {
         int gameID = playerGameRequest.getGameID();
         GameData gameData = gameDataAccess.getGameData(gameID);
         if (gameData == null) {
-            throw new BadRequestException();
+            throw new BadRequestException("Game not found.");
+        }
+        if (gameData.getWinner() != null) {
+            throw new BadRequestException("This game is already over.");
         }
 
         // check if color available

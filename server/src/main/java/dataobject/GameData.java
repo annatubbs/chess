@@ -68,6 +68,10 @@ public class GameData {
         return game;
     }
 
+    public ChessGame.TeamColor getWinner() {
+        return winner;
+    }
+
     public String getWinnerTeamStr() {
         if (winner == null) {
             return "";

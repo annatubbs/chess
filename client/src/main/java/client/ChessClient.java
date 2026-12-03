@@ -269,6 +269,8 @@ public class ChessClient implements NotificationHandler {
 
         assert indexes[1] != null;
         switch (server.checkMove(clientInfo.getAuthToken(), String.valueOf(gameInfo.getGameID()), gameInfo.getPlayerColor(), indexes)) {
+            case GAME_OVER:
+                return "This game is already over.";
             case WRONG_TURN:
                 return "It's not your turn.";
             case WRONG_TEAM:
@@ -358,8 +360,11 @@ public class ChessClient implements NotificationHandler {
 
         try {
             server.resign(clientInfo.getAuthToken(), gameInfo.getGameID(), gameInfo.getPlayerColor());
-
             String msg = "Resigned from game " + gameInfo.getGameName();
+
+            // websocket
+            ws.resign(clientInfo.getAuthToken(), gameInfo.getGameID(), clientInfo.getUsername(),
+                    gameInfo.getPlayerColor());
 
             clientInfo.setState(ClientState.LOGGED_IN);
             gameInfo = new ClientGameInfo();

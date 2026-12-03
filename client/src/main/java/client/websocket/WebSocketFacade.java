@@ -50,5 +50,15 @@ public class WebSocketFacade extends Endpoint {
         }
     }
 
+    public void resign(String authToken, int gameID, String username, ChessGame.TeamColor resignTeam) {
+        try {
+            UserGameCommand command = new UserGameCommand(UserGameCommand.CommandType.RESIGN, authToken, gameID,
+                    username, resignTeam);
+            this.session.getBasicRemote().sendText(new Gson().toJson(command)); // >WebSocketHandler.handleMessage()
+        } catch (Exception e) {
+            throw new ResponseException(e.getMessage(), 500);
+        }
+    }
+
 
 }

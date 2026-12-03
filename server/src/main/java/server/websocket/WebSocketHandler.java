@@ -32,7 +32,8 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
                         command.getPlayerColor(), ctx.session);
 //                case MAKE_MOVE -> exit(action.visitorName(), ctx.session);
 //                case LEAVE -> exit(action.visitorName(), ctx.session);
-//                case RESIGN -> exit(action.visitorName(), ctx.session);
+                case RESIGN -> resign(command.getAuthToken(), command.getGameID(), command.getUsername(),
+                        command.getPlayerColor(), ctx.session);
             }
         } catch (Exception e) {
             e.printStackTrace();
@@ -57,6 +58,13 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         }
         message += ".";
 
+        games.broadcast(gameID, session, new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION, message));
+    }
+
+    public void resign(String authToken, int gameID, String username, ChessGame.TeamColor resigningTeam,
+                       Session session) throws Exception {
+        games.removePlayer(gameID, username, session);
+        String message = username + " resigned. " + resigningTeam.opposite().toString() + " wins!";
         games.broadcast(gameID, session, new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION, message));
     }
 

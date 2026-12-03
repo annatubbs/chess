@@ -79,12 +79,15 @@ public class ServerFacade {
             throws Exception {
         // check if player turn. if not, return
         ChessGame game = getChessGame(authToken, gameID);
+        ChessBoard board = game.getBoard();
+
+        if (game.isInCheckmate(TeamColor.BLACK) || game.isInCheckmate(TeamColor.WHITE)) {
+            return GAME_OVER;
+        }
 
         if (game.getTeamTurn() != playerColor) {
             return WRONG_TURN;
         }
-
-        ChessBoard board = game.getBoard();
 
         // check that piece of player color
         ChessPiece piece = board.getPiece(new ChessPosition(indexes[0][0], indexes[0][1]));
@@ -139,7 +142,7 @@ public class ServerFacade {
         ChessPosition startPos = new ChessPosition(indexes[0][0], indexes[0][1]);
         ChessPosition endPos = new ChessPosition(indexes[1][0], indexes[1][1]);
 
-        board = board.movePiece(new ChessMove(startPos, endPos, promotionPiece)); // **works with piecetype??????????????
+        board = board.movePiece(new ChessMove(startPos, endPos, promotionPiece));
 
         return makeMove(authToken, gameID, playerColor, board);
     }

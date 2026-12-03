@@ -5,6 +5,10 @@ public class BadRequestException extends RuntimeException {
         super("Error: bad request", cause);
     }
 
+    public BadRequestException(String causeStr) {
+        super("Error: " + causeStr);
+    }
+
     public BadRequestException() {
         super("Error: bad request");
     }
