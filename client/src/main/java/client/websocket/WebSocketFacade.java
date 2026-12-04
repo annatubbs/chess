@@ -59,13 +59,17 @@ public class WebSocketFacade extends Endpoint {
 
     }
 
-    public void resign(String authToken, int gameID, String username, ChessGame.TeamColor resignTeam) {
-        sendCommand(new UserGameCommand(UserGameCommand.CommandType.RESIGN, authToken, gameID, username, resignTeam));
+    public void pause(String authToken, int gameID, String username) {
+        sendCommand(new UserGameCommand(UserGameCommand.CommandType.PAUSE, authToken, gameID, username));
     }
 
     public void leave(String authToken, int gameID, String username) {
         sendCommand(new UserGameCommand(UserGameCommand.CommandType.LEAVE, authToken, gameID, username));
 
+    }
+
+    public void resign(String authToken, int gameID, String username, ChessGame.TeamColor resignTeam) {
+        sendCommand(new UserGameCommand(UserGameCommand.CommandType.RESIGN, authToken, gameID, username, resignTeam));
     }
 
     private void sendCommand(UserGameCommand command) {

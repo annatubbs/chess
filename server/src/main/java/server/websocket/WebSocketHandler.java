@@ -1,6 +1,5 @@
 package server.websocket;
 
-import chess.ChessGame;
 import com.google.gson.Gson;
 import io.javalin.websocket.WsConnectHandler;
 import io.javalin.websocket.WsConnectContext;
@@ -48,6 +47,10 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
                     messageAllClients(command.getAuthToken(), command.getGameID(), losingTeam, " in checkmate.");
                     endGame(command.getAuthToken(), command.getGameID(), command.getUsername(), losingTeam);
                     break;
+                case PAUSE:
+                    remove(command.getAuthToken(), command.getGameID(), command.getUsername());
+                    messageOtherClients(command.getAuthToken(), command.getGameID(), command.getUsername(),
+                            " left gameplay for now.", ctx.session);
                 case LEAVE:
                     remove(command.getAuthToken(), command.getGameID(), command.getUsername());
                     messageOtherClients(command.getAuthToken(), command.getGameID(), command.getUsername(),

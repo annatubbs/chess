@@ -38,10 +38,11 @@ public class UserGameCommand {
     public enum CommandType {
         CONNECT,
         MAKE_MOVE,
+        CHECK,
+        CHECKMATE,
+        PAUSE,
         LEAVE,
         RESIGN,
-        CHECK,
-        CHECKMATE
     }
 
     public CommandType getCommandType() {

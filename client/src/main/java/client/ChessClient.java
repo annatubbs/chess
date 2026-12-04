@@ -350,6 +350,8 @@ public class ChessClient implements NotificationHandler {
         clientInfo.setState(ClientState.LOGGED_IN);
         gameInfo = new ClientGameInfo();
 
+        ws.pause(clientInfo.getAuthToken(), gameInfo.getGameID(), clientInfo.getUsername());
+
         return "Pausing game...";
     }
 
