@@ -97,8 +97,7 @@ public class ServerFacade {
         ChessPosition endPos = new ChessPosition(indexes[1][0], indexes[1][1]);
         return checkMoveValidity(startPos, endPos, board, piece);
     }
-
-
+    
     public GameState makeNormalMove(String authToken, String gameID, TeamColor playerColor, int[][] indexes)
             throws Exception {
         ChessGame game = getChessGame(authToken, gameID);
@@ -232,7 +231,7 @@ public class ServerFacade {
 
     // Helper Functions
 
-    public Map<String, Object> getGameDataByIndex(String authToken, String gameNumberStr) throws Exception { // has gameName, w+b usernames
+    public Map<String, Object> getGameDataByIndex(String authToken, String gameNumberStr) { // has gameName, w+b usernames
         try {
             ArrayList<Map<String, Object>> gameList = list(authToken);
             int gameNumber = Integer.parseInt(gameNumberStr);
@@ -242,7 +241,7 @@ public class ServerFacade {
         }
     }
 
-    private Map<String, Object> getGameDataByID(String authToken, String gameID) throws Exception {
+    private Map<String, Object> getGameDataByID(String authToken, String gameID) {
         try {
             ArrayList<Map<String, Object>> gameList = list(authToken);
             for (Map<String, Object> gameDataMap : gameList) {
@@ -266,7 +265,7 @@ public class ServerFacade {
         return game;
     }
 
-    private boolean isGameOver(String authToken, String gameID) throws Exception {
+    private boolean isGameOver(String authToken, String gameID) {
         Map<String, Object> gameDataMap = getGameDataByID(authToken, gameID);
         return gameDataMap.get("winner") != null;
     }
@@ -305,14 +304,15 @@ public class ServerFacade {
     }
 
     private GameState getGameState(ChessGame game) throws Exception {
-        if (game.isInCheck(TeamColor.WHITE)) {
-            return GameState.WHITE_IN_CHECK;
-        } else if (game.isInCheck(TeamColor.BLACK)) {
-            return GameState.BLACK_IN_CHECK;
-        } else if (game.isInCheckmate(TeamColor.WHITE)) {
+        // boards in checkmate will also register as in check, so put that case first
+        if (game.isInCheckmate(TeamColor.WHITE)) {
             return GameState.WHITE_IN_CHECKMATE;
         } else if (game.isInCheckmate(TeamColor.BLACK)) {
             return GameState.BLACK_IN_CHECKMATE;
+        } else if (game.isInCheck(TeamColor.WHITE)) {
+            return GameState.WHITE_IN_CHECK;
+        } else if (game.isInCheck(TeamColor.BLACK)) {
+            return GameState.BLACK_IN_CHECK;
         } else {
             return GameState.CONTINUING;
         }

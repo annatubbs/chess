@@ -7,7 +7,6 @@ import jakarta.websocket.*;
 import websocket.commands.UserGameCommand;
 import websocket.messages.ServerMessage;
 
-import java.io.IOException;
 import java.net.URI;
 
 public class WebSocketFacade extends Endpoint {
@@ -42,6 +41,22 @@ public class WebSocketFacade extends Endpoint {
     public void joinGame(String authToken, int gameID, String username, ChessGame.TeamColor playerColor) {
         sendCommand(new UserGameCommand(UserGameCommand.CommandType.CONNECT, authToken, gameID,
                 username, playerColor));
+    }
+
+    public void madeMove(String authToken, int gameID, String username, ChessGame.TeamColor playerColor) {
+        sendCommand(new UserGameCommand(UserGameCommand.CommandType.MAKE_MOVE, authToken, gameID,
+                username, playerColor));
+    }
+
+    public void inCheck(String authToken, int gameID, String username, ChessGame.TeamColor attackedTeam) {
+        sendCommand(new UserGameCommand(UserGameCommand.CommandType.CHECK, authToken, gameID, username,
+                attackedTeam));
+    }
+
+    public void inCheckMate(String authToken, int gameID, String username, ChessGame.TeamColor losingTeam) {
+        sendCommand(new UserGameCommand(UserGameCommand.CommandType.CHECKMATE, authToken, gameID, username,
+                losingTeam));
+
     }
 
     public void resign(String authToken, int gameID, String username, ChessGame.TeamColor resignTeam) {

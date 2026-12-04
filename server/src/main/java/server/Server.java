@@ -194,11 +194,11 @@ public class Server {
 
     private void makeMove(Context ctx) throws Exception {
         try {
-            HashMap<String, Object> resultMap = gameHandler.makeMove(ctx.header("Authorization"), ctx.body());
+            ChessGame resultGame = gameHandler.makeMove(ctx.header("Authorization"), ctx.body());
 
             ctx.status(200);
             ctx.contentType("application/json");
-            ctx.result(new Gson().toJson(resultMap));
+            ctx.result(new Gson().toJson(resultGame));
         } catch (BadRequestException e) {
             ctx.status(400);
             ctx.json(new Gson().toJson(Map.of("message", e.getMessage())));

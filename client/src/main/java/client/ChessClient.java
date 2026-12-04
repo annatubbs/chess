@@ -62,8 +62,15 @@ public class ChessClient implements NotificationHandler {
         }
     }
 
-    public void notify(ServerMessage serverMessage) { // *****new thing
-        System.out.println("\nNotification: " + serverMessage.getMessage());
+    public void notify(ServerMessage serverMessage) {
+        try {
+            switch (serverMessage.getServerMessageType()) {
+                case NOTIFICATION -> System.out.println("\nNotification: " + serverMessage.getMessage());
+                case LOAD_GAME -> System.out.println("\n" + redrawBoard() + "\n" + serverMessage.getMessage());
+            }
+        } catch (Exception e) {
+            System.out.println("Error printing chessboard");
+        }
         System.out.print(printPrompt());
     }
 
@@ -291,16 +298,31 @@ public class ChessClient implements NotificationHandler {
                         gameInfo.getPlayerColor(), indexes);
         }
 
-//        switch (gameState) {
-//            case WHITE_IN_CHECK -> ws.inCheck(TeamColor.WHITE);
-//            case BLACK_IN_CHECK -> ws.inCheck(TeamColor.BLACK);
-//            case WHITE_IN_CHECKMATE -> ws.inCheckMate(TeamColor.WHITE);
-//            case BLACK_IN_CHECKMATE -> ws.inCheckMate(TeamColor.BLACK);
-////            case STALEMATE -> ws.stalemate
-//        }
-//        ws.reloadBoard();
-
-        return "Move made.";
+        switch (gameState) {
+            case CONTINUING:
+                ws.madeMove(clientInfo.getAuthToken(), gameInfo.getGameID(), clientInfo.getUsername(),
+                        gameInfo.getPlayerColor());
+                break;
+            case WHITE_IN_CHECK:
+                ws.inCheck(clientInfo.getAuthToken(), gameInfo.getGameID(), clientInfo.getUsername(), TeamColor.WHITE);
+                break;
+            case BLACK_IN_CHECK:
+                ws.inCheck(clientInfo.getAuthToken(), gameInfo.getGameID(), clientInfo.getUsername(), TeamColor.BLACK);
+                break;
+            case WHITE_IN_CHECKMATE:
+                // end game in db back in server workings
+                ws.inCheckMate(clientInfo.getAuthToken(), gameInfo.getGameID(), clientInfo.getUsername(),
+                        TeamColor.WHITE);
+                break;
+            case BLACK_IN_CHECKMATE:
+                // end game in db back in server workings
+                ws.inCheckMate(clientInfo.getAuthToken(), gameInfo.getGameID(), clientInfo.getUsername(),
+                        TeamColor.BLACK);
+                ;
+                break;
+//            case STALEMATE -> ws.stalemate
+        }
+        return "";
     }
 
 

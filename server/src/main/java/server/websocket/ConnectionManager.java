@@ -24,7 +24,7 @@ public class ConnectionManager {
         }
     }
 
-    public void removePlayer(int gameID, String username, Session session) {
+    public void removePlayer(int gameID, String username) {
         HashMap<String, Session> connections = games.get(gameID);
         connections.remove(username);
         games.replace(gameID, connections);
