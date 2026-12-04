@@ -41,7 +41,7 @@ public class WebSocketFacade extends Endpoint {
 
     public void joinGame(String authToken, int gameID, String username, ChessGame.TeamColor playerColor) {
         sendCommand(new UserGameCommand(UserGameCommand.CommandType.CONNECT, authToken, gameID,
-                    username, playerColor));
+                username, playerColor));
     }
 
     public void resign(String authToken, int gameID, String username, ChessGame.TeamColor resignTeam) {
@@ -49,7 +49,7 @@ public class WebSocketFacade extends Endpoint {
     }
 
     public void leave(String authToken, int gameID, String username) {
-            sendCommand(new UserGameCommand(UserGameCommand.CommandType.LEAVE, authToken, gameID, username));
+        sendCommand(new UserGameCommand(UserGameCommand.CommandType.LEAVE, authToken, gameID, username));
 
     }
 

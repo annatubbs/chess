@@ -67,9 +67,6 @@ public class GameService {
         if (gameData == null) {
             throw new BadRequestException("Game not found.");
         }
-        if (gameData.getWinner() != null) {
-            throw new BadRequestException("This game is already over.");
-        }
 
         // check if color available
         ChessGame.TeamColor playerColor = playerGameRequest.getPlayerColor();
@@ -92,8 +89,11 @@ public class GameService {
         }
 
         GameData gameData = gameDataAccess.getGameData(makeMoveRequest.getGameID());
-        if (gameData == null) {
-            throw new BadRequestException();
+//        if (gameData == null) {
+//            throw new BadRequestException("Game not found");
+//        }
+        if (gameData.getWinner() != null) {
+            throw new BadRequestException("This game is already over.");
         }
         gameData.setGameBoard(makeMoveRequest.getChessBoard());
         gameData.switchTeamTurn();

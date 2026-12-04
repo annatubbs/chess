@@ -67,7 +67,7 @@ public class ChessClient implements NotificationHandler {
 
     public void notify(ServerMessage serverMessage) { // *****new thing
         System.out.println("\nNotification: " + serverMessage.getMessage());
-        System.out.println(printPrompt());
+        System.out.print(printPrompt());
     }
 
     private String eval(String input) throws Exception {
@@ -172,7 +172,7 @@ public class ChessClient implements NotificationHandler {
         }
 
         try {
-            ArrayList<Map<String, Object>> gameList = getGameList();
+            ArrayList<Map<String, Object>> gameList = server.list(clientInfo.getAuthToken());
             return "Games:\n" + gameListToString(gameList);
         } catch (ResponseException e) {
             return e.getMessage();
@@ -189,14 +189,18 @@ public class ChessClient implements NotificationHandler {
         try {
             TeamColor playerColor = TeamColor.fromString(params[0]);
             String gameIndex = params[1]; // use index to get game's data
-            Map<String, Object> gameDataMap = getGameByIndex(gameIndex);
+            Map<String, Object> gameDataMap = server.getGameDataByIndex(clientInfo.getAuthToken(), gameIndex);
+
+            if (gameDataMap.get("winner") != null) {
+                return "This game is already over.";
+            }
 
             if (!alreadyPlayer(gameDataMap, playerColor)) {
                 String gameID = gameDataMap.get("gameID").toString();
                 params[1] = gameID;
                 Map<String, Object> result = server.play(clientInfo.getAuthToken(), params);
 
-                gameDataMap = getGameByIndex(gameIndex); // get most recent game data
+                gameDataMap = server.getGameDataByIndex(clientInfo.getAuthToken(), gameIndex); // get most recent game data
             }
             clientInfo.setState(ClientState.PLAYING);
             gameInfo = new ClientGameInfo(((Double) gameDataMap.get("gameID")).intValue(),
@@ -229,7 +233,7 @@ public class ChessClient implements NotificationHandler {
         }
         try {
             String gameIndex = params[0]; // use index to get game's data
-            Map<String, Object> gameDataMap = getGameByIndex(gameIndex);
+            Map<String, Object> gameDataMap = server.getGameDataByIndex(clientInfo.getAuthToken(), gameIndex);
             int gameID = (int) Double.parseDouble(gameDataMap.get("gameID").toString());
             String gameName = gameDataMap.get("gameName").toString();
 
@@ -418,10 +422,6 @@ public class ChessClient implements NotificationHandler {
 
     // Helper functions
 
-    private ArrayList<Map<String, Object>> getGameList() throws Exception {
-        return server.list(clientInfo.getAuthToken());
-    }
-
     private String switchNullToEmptyStr(String str) {
         if (str == null || str.equals("null")) {
             return "";
@@ -463,16 +463,6 @@ public class ChessClient implements NotificationHandler {
             index++;
         }
         return gameListStr.replaceFirst("\\R$", "");
-    }
-
-    private Map<String, Object> getGameByIndex(String gameNumberStr) throws Exception { // has gameName, w+b usernames
-        try {
-            ArrayList<Map<String, Object>> gameList = getGameList();
-            int gameNumber = Integer.parseInt(gameNumberStr);
-            return gameList.get(gameNumber - 1);
-        } catch (Exception e) {
-            throw new ResponseException("Please type a game number from the list of games.", 400);
-        }
     }
 
     private boolean alreadyPlayer(Map<String, Object> gameDataMap, TeamColor playerColor) {

@@ -80,45 +80,23 @@ public class ServerFacade {
         // check if player turn. if not, return
         ChessGame game = getChessGame(authToken, gameID);
         ChessBoard board = game.getBoard();
+        ChessPiece piece = board.getPiece(new ChessPosition(indexes[0][0], indexes[0][1]));
 
-        if (game.isInCheckmate(TeamColor.BLACK) || game.isInCheckmate(TeamColor.WHITE)) {
+        if (isGameOver(authToken, gameID)) {
             return GAME_OVER;
         }
-
         if (game.getTeamTurn() != playerColor) {
             return WRONG_TURN;
         }
-
-        // check that piece of player color
-        ChessPiece piece = board.getPiece(new ChessPosition(indexes[0][0], indexes[0][1]));
         if (piece.getTeamColor() != playerColor) {
             return WRONG_TEAM;
         }
 
-        // check if move valid
         ChessPosition startPos = new ChessPosition(indexes[0][0], indexes[0][1]);
-        Collection<ChessMove> validMoves = getPieceMoves(board, startPos);
-        if (validMoves == null) {
-            return INVALID;
-        }
-
         ChessPosition endPos = new ChessPosition(indexes[1][0], indexes[1][1]);
-        boolean isValid = false;
-        for (ChessMove move : validMoves) {
-            if (endPos.equals(move.getEndPosition())) {
-                isValid = true;
-                break;
-            }
-        }
-        if (!isValid) {
-            return INVALID;
-        }
-
-        if (endPos.getRow() == 8 && piece.getPieceType() == PieceType.PAWN) {
-            return VALID_PROMOTION;
-        }
-        return VALID;
+        return checkMoveValidity(startPos, endPos, board, piece);
     }
+
 
     public String makeNormalMove(String authToken, String gameID, TeamColor playerColor, int[][] indexes)
             throws Exception {
@@ -260,6 +238,37 @@ public class ServerFacade {
         return new Gson().fromJson(body, returnType);
     }
 
+    // Helper Functions
+
+    public Map<String, Object> getGameDataByIndex(String authToken, String gameNumberStr) throws Exception { // has gameName, w+b usernames
+        try {
+            ArrayList<Map<String, Object>> gameList = list(authToken);
+            int gameNumber = Integer.parseInt(gameNumberStr);
+            return gameList.get(gameNumber - 1);
+        } catch (Exception e) {
+            throw new ResponseException("Please type a game number from the list of games.", 400);
+        }
+    }
+
+    private Map<String, Object> getGameDataByID(String authToken, String gameID) throws Exception {
+        try {
+            ArrayList<Map<String, Object>> gameList = list(authToken);
+            for (Map<String, Object> gameDataMap : gameList) {
+                if (Double.parseDouble(gameDataMap.get("gameID").toString()) == Double.parseDouble(gameID)) {
+                    return gameDataMap;
+                }
+            }
+        } catch (Exception e) {
+            throw new ResponseException("Please type a game number from the list of games.", 400);
+        }
+        throw new RuntimeException("Game not found.");
+    }
+
+    private boolean isGameOver(String authToken, String gameID) throws Exception {
+        Map<String, Object> gameDataMap = getGameDataByID(authToken, gameID);
+        return gameDataMap.get("winner") != null;
+    }
+
     private Collection<ChessMove> getPieceMoves(ChessBoard board, ChessPosition position) {
         ChessPiece piece = board.getPiece(position);
 
@@ -268,6 +277,29 @@ public class ServerFacade {
         } else {
             return piece.pieceMoves(board, position);
         }
+    }
+
+    public MoveState checkMoveValidity(ChessPosition startPos, ChessPosition endPos, ChessBoard board,
+                                       ChessPiece piece) {
+        Collection<ChessMove> validMoves = getPieceMoves(board, startPos);
+        if (validMoves == null) {
+            return INVALID;
+        }
+
+        boolean isValid = false;
+        for (ChessMove move : validMoves) {
+            if (endPos.equals(move.getEndPosition())) {
+                isValid = true;
+                break;
+            }
+        }
+        if (!isValid) {
+            return INVALID;
+        }
+        if (endPos.getRow() == 8 && piece.getPieceType() == PieceType.PAWN) {
+            return VALID_PROMOTION;
+        }
+        return VALID;
     }
 }
 
