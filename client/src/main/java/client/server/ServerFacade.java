@@ -2,6 +2,7 @@ package client.server;
 
 import chess.*;
 import client.ResponseException;
+import client.clientprograminfo.GameState;
 import client.clientprograminfo.MoveState;
 import com.google.gson.*;
 
@@ -98,7 +99,7 @@ public class ServerFacade {
     }
 
 
-    public String makeNormalMove(String authToken, String gameID, TeamColor playerColor, int[][] indexes)
+    public GameState makeNormalMove(String authToken, String gameID, TeamColor playerColor, int[][] indexes)
             throws Exception {
         ChessGame game = getChessGame(authToken, gameID);
         ChessBoard board = game.getBoard();
@@ -111,9 +112,8 @@ public class ServerFacade {
         return makeMove(authToken, gameID, playerColor, board);
     }
 
-    public String makePromotionMove(String authToken, String gameID, TeamColor playerColor, int[][] indexes,
-                                    PieceType promotionPiece)
-            throws Exception {
+    public GameState makePromotionMove(String authToken, String gameID, TeamColor playerColor, int[][] indexes,
+                                       PieceType promotionPiece) throws Exception {
         ChessGame game = getChessGame(authToken, gameID);
         ChessBoard board = game.getBoard();
 
@@ -125,13 +125,15 @@ public class ServerFacade {
         return makeMove(authToken, gameID, playerColor, board);
     }
 
-    public String makeMove(String authToken, String gameID, TeamColor playerColor, ChessBoard board) throws Exception {
-        Map<String, Object> body = Map.of("gameID", gameID, "playerColor", playerColor, "chessBoard", board);
+    public GameState makeMove(String authToken, String gameID, TeamColor playerColor, ChessBoard board) throws Exception {
+        Map<String, Object> body = Map.of("gameID", gameID, "playerColor", playerColor, "chessBoard",
+                board);
         HttpRequest request = buildRequestWithHeader("PUT", "/gamePlay", authToken, body);
         HttpResponse<String> response = sendRequest(request);
-        handleResponse(response, null);
+        ChessGame updatedGame = handleResponse(response, ChessGame.class);
 
-        return getGameBoard(authToken, gameID, playerColor);
+        assert updatedGame != null;
+        return getGameState(updatedGame);
     }
 
     public String getValidMoveBoard(String authToken, String gameID, TeamColor playerColor,
@@ -171,16 +173,6 @@ public class ServerFacade {
         HttpRequest request = buildRequest("DELETE", "/db", null);
         HttpResponse<String> response = sendRequest(request);
         handleResponse(response, null);
-    }
-
-    private ChessGame getChessGame(String authToken, String gameID) throws Exception {
-        Map<String, String> body = Map.of("gameID", gameID);
-        HttpRequest request = buildRequestWithHeader("GET", "/image", authToken, body);
-        HttpResponse<String> response = sendRequest(request);
-        ChessGame game = handleResponse(response, ChessGame.class);
-
-        assert game != null;
-        return game;
     }
 
     // Process Requests
@@ -264,6 +256,16 @@ public class ServerFacade {
         throw new RuntimeException("Game not found.");
     }
 
+    private ChessGame getChessGame(String authToken, String gameID) throws Exception {
+        Map<String, String> body = Map.of("gameID", gameID);
+        HttpRequest request = buildRequestWithHeader("GET", "/image", authToken, body);
+        HttpResponse<String> response = sendRequest(request);
+        ChessGame game = handleResponse(response, ChessGame.class);
+
+        assert game != null;
+        return game;
+    }
+
     private boolean isGameOver(String authToken, String gameID) throws Exception {
         Map<String, Object> gameDataMap = getGameDataByID(authToken, gameID);
         return gameDataMap.get("winner") != null;
@@ -300,6 +302,20 @@ public class ServerFacade {
             return VALID_PROMOTION;
         }
         return VALID;
+    }
+
+    private GameState getGameState(ChessGame game) throws Exception {
+        if (game.isInCheck(TeamColor.WHITE)) {
+            return GameState.WHITE_IN_CHECK;
+        } else if (game.isInCheck(TeamColor.BLACK)) {
+            return GameState.BLACK_IN_CHECK;
+        } else if (game.isInCheckmate(TeamColor.WHITE)) {
+            return GameState.WHITE_IN_CHECKMATE;
+        } else if (game.isInCheckmate(TeamColor.BLACK)) {
+            return GameState.BLACK_IN_CHECKMATE;
+        } else {
+            return GameState.CONTINUING;
+        }
     }
 }
 

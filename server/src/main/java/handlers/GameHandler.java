@@ -57,12 +57,13 @@ public class GameHandler {
                 "gameID", playerGameResult.getGameID()));
     }
 
-    public void makeMove(String authToken, String json) throws Exception {
+    public HashMap<String, Object> makeMove(String authToken, String json) throws Exception {
         ChessPieceGson chessGson = new ChessPieceGson();
         MakeMoveHelperInfo makeMoveHelperInfo = chessGson.fromJson(json, MakeMoveHelperInfo.class);
         MakeMoveRequest makeMoveRequest = new MakeMoveRequest(authToken, makeMoveHelperInfo);
 
-        gameService.makeMove(makeMoveRequest);
+        ChessGame game = gameService.makeMove(makeMoveRequest);
+        return new HashMap<>(Map.of("game", game));
     }
 
     public HashMap<String, Object> leaveGame(String authToken, String json) throws Exception {

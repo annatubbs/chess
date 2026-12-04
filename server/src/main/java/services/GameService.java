@@ -82,16 +82,16 @@ public class GameService {
         return new PlayerGameResult(playerColor, playerGameRequest.getGameID());
     }
 
-    public void makeMove(MakeMoveRequest makeMoveRequest) throws Exception {
+    public ChessGame makeMove(MakeMoveRequest makeMoveRequest) throws Exception {
         AuthData authData = authDataAccess.getAuth(makeMoveRequest.getAuthToken());
         if (authData == null) {
             throw new UnauthorizedException();
         }
 
         GameData gameData = gameDataAccess.getGameData(makeMoveRequest.getGameID());
-//        if (gameData == null) {
-//            throw new BadRequestException("Game not found");
-//        }
+        if (gameData == null) {
+            throw new BadRequestException("Game not found");
+        }
         if (gameData.getWinner() != null) {
             throw new BadRequestException("This game is already over.");
         }
@@ -99,6 +99,7 @@ public class GameService {
         gameData.switchTeamTurn();
 
         gameDataAccess.updateGame(gameData);
+        return gameDataAccess.getGameData(makeMoveRequest.getGameID()).getChessGame();
     }
 
     public PlayerGameResult leaveGame(PlayerGameRequest playerGameRequest) throws Exception {

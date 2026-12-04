@@ -1,10 +1,7 @@
 package client;
 
 import chess.ChessGame.TeamColor;
-import client.clientprograminfo.ClientGameInfo;
-import client.clientprograminfo.ClientInfo;
-import client.clientprograminfo.ClientState;
-import client.clientprograminfo.InputStrsMap;
+import client.clientprograminfo.*;
 import client.server.ServerFacade;
 import client.websocket.NotificationHandler;
 import client.websocket.WebSocketFacade;
@@ -273,6 +270,7 @@ public class ChessClient implements NotificationHandler {
         int[][] indexes = new int[][]{getPieceIndex(params[0]), getPieceIndex(params[1])};
 
         assert indexes[1] != null;
+        GameState gameState = GameState.CONTINUING;
         switch (server.checkMove(clientInfo.getAuthToken(), String.valueOf(gameInfo.getGameID()), gameInfo.getPlayerColor(), indexes)) {
             case GAME_OVER:
                 return "This game is already over.";
@@ -284,13 +282,27 @@ public class ChessClient implements NotificationHandler {
                 return "Invalid move.";
             case VALID_PROMOTION:
                 PieceType promotionPiece = getPromotionPiece();
-                return server.makePromotionMove(clientInfo.getAuthToken(), String.valueOf(gameInfo.getGameID()),
+                // redundant????
+                gameState = server.makePromotionMove(clientInfo.getAuthToken(), String.valueOf(gameInfo.getGameID()),
                         gameInfo.getPlayerColor(), indexes, promotionPiece);
+                break;
+            case VALID:
+                gameState = server.makeNormalMove(clientInfo.getAuthToken(), String.valueOf(gameInfo.getGameID()),
+                        gameInfo.getPlayerColor(), indexes);
         }
-        //       VALID
-        return server.makeNormalMove(clientInfo.getAuthToken(), String.valueOf(gameInfo.getGameID()),
-                gameInfo.getPlayerColor(), indexes);
+
+//        switch (gameState) {
+//            case WHITE_IN_CHECK -> ws.inCheck(TeamColor.WHITE);
+//            case BLACK_IN_CHECK -> ws.inCheck(TeamColor.BLACK);
+//            case WHITE_IN_CHECKMATE -> ws.inCheckMate(TeamColor.WHITE);
+//            case BLACK_IN_CHECKMATE -> ws.inCheckMate(TeamColor.BLACK);
+////            case STALEMATE -> ws.stalemate
+//        }
+//        ws.reloadBoard();
+
+        return "Move made.";
     }
+
 
     public String validMoveOptions(String[] params) throws Exception {
         if (clientInfo.getState() != ClientState.PLAYING) {
