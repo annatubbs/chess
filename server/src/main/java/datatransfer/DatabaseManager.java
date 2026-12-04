@@ -1,4 +1,4 @@
-package dataaccess.sql;
+package datatransfer;
 
 import dataaccess.DataAccessException;
 

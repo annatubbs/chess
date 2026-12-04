@@ -47,6 +47,10 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
                     messageAllClients(command.getAuthToken(), command.getGameID(), losingTeam, " in checkmate.");
                     endGame(command.getAuthToken(), command.getGameID(), command.getUsername(), losingTeam);
                     break;
+                case STALEMATE:
+                    messageAllClients(command.getAuthToken(), command.getGameID(), command.getPlayerColor(),
+                            " in stalemate. Draw game.");
+                    break;
                 case PAUSE:
                     remove(command.getAuthToken(), command.getGameID(), command.getUsername());
                     messageOtherClients(command.getAuthToken(), command.getGameID(), command.getUsername(),

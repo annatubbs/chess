@@ -3,7 +3,8 @@ package server;
 import chess.*;
 import com.google.gson.*;
 import dataaccess.*;
-import dataaccess.sql.SQLDataTransfer;
+import datatransfer.DataTransfer;
+import datatransfer.SQLDataTransfer;
 import handlers.GameHandler;
 import handlers.UserHandler;
 import io.javalin.*;
@@ -45,7 +46,7 @@ public class Server {
             javalin.put("/game", this::joinGame);
             javalin.put("/gamePlay", this::makeMove);
             javalin.put("/leaveGame", this::leaveGame);
-            javalin.put("/endGame", this::resign);
+            javalin.put("/endGame", this::endGame);
             javalin.delete("/db", this::clearDb);
             javalin.ws("/ws", ws -> {
                 ws.onConnect(webSocketHandler);
@@ -233,7 +234,7 @@ public class Server {
         }
     }
 
-    private void resign(Context ctx) throws Exception {
+    private void endGame(Context ctx) throws Exception {
         try {
             gameHandler.endGame(ctx.header("Authorization"), ctx.body());
 

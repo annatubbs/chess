@@ -1,6 +1,8 @@
 package service;
 
-import dataaccess.sql.SQLDataTransfer;
+import datatransfer.DataTransfer;
+import datatransfer.MemoryDataTransfer;
+import datatransfer.SQLDataTransfer;
 import requestandresultobjects.RegisterRequest;
 import requestandresultobjects.RegisterResult;
 import dataaccess.*;

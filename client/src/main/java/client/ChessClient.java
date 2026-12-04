@@ -320,7 +320,10 @@ public class ChessClient implements NotificationHandler {
                         TeamColor.BLACK);
                 ;
                 break;
-//            case STALEMATE -> ws.stalemate
+            case STALEMATE:
+                ws.stalemate(clientInfo.getAuthToken(), gameInfo.getGameID(), clientInfo.getUsername(),
+                    TeamColor.BLACK);
+                break;
         }
         return "";
     }

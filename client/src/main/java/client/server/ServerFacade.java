@@ -97,7 +97,7 @@ public class ServerFacade {
         ChessPosition endPos = new ChessPosition(indexes[1][0], indexes[1][1]);
         return checkMoveValidity(startPos, endPos, board, piece);
     }
-    
+
     public GameState makeNormalMove(String authToken, String gameID, TeamColor playerColor, int[][] indexes)
             throws Exception {
         ChessGame game = getChessGame(authToken, gameID);
@@ -132,8 +132,23 @@ public class ServerFacade {
         ChessGame updatedGame = handleResponse(response, ChessGame.class);
 
         assert updatedGame != null;
-        return getGameState(updatedGame);
+        GameState gameState = getGameState(updatedGame);
+
+        updateGameState(authToken, gameID, playerColor, gameState);
+
+        return gameState;
     }
+
+    public void updateGameState(String authToken, String gameID, TeamColor playerColor, GameState gameState)
+            throws Exception {
+        if (gameState == GameState.WHITE_IN_CHECKMATE || gameState == GameState.BLACK_IN_CHECKMATE ||
+                gameState == GameState.STALEMATE) {
+            Map<String, Object> body = Map.of("gameID", gameID, "playerColor", playerColor, "gameState", gameState);
+            HttpRequest request = buildRequestWithHeader("PUT", "/endGame", authToken, body);
+            HttpResponse<String> response = sendRequest(request);
+        }
+    }
+
 
     public String getValidMoveBoard(String authToken, String gameID, TeamColor playerColor,
                                     int[] pieceIndex) throws Exception {
@@ -162,7 +177,8 @@ public class ServerFacade {
     }
 
     public void resign(String authToken, int gameID, TeamColor resigningTeam) throws Exception {
-        Map<String, Object> body = Map.of("gameID", String.valueOf(gameID), "resigningTeam", resigningTeam);
+        Map<String, Object> body = Map.of("gameID", String.valueOf(gameID), "losingTeam",
+                resigningTeam.toString());
         HttpRequest request = buildRequestWithHeader("PUT", "/endGame", authToken, body);
         HttpResponse<String> response = sendRequest(request);
         handleResponse(response, Map.class);
@@ -313,6 +329,8 @@ public class ServerFacade {
             return GameState.WHITE_IN_CHECK;
         } else if (game.isInCheck(TeamColor.BLACK)) {
             return GameState.BLACK_IN_CHECK;
+        } else if (game.isInStalemate(TeamColor.WHITE) || game.isInStalemate(TeamColor.BLACK)) {
+            return GameState.STALEMATE;
         } else {
             return GameState.CONTINUING;
         }

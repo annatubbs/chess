@@ -1,11 +1,11 @@
-package dataaccess;
+package datatransfer;
 
 import chess.ChessGame;
+import dataaccess.DataAccessException;
 import dataobject.GameData;
 import dataobject.AuthData;
 import dataobject.UserData;
 
-import java.util.Set;
 import java.util.TreeSet;
 
 public interface DataTransfer {

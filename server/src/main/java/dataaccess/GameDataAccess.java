@@ -3,9 +3,9 @@ package dataaccess;
 import chess.ChessGame;
 import dataobject.GameData;
 import dataobject.GameIDGenerator;
+import datatransfer.DataTransfer;
 
 import java.util.ArrayList;
-import java.util.Set;
 
 public class GameDataAccess {
 

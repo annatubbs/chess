@@ -1,5 +1,7 @@
 package dataaccess;
 
+import datatransfer.DataTransfer;
+
 public class DataAccess {
 
     private final AuthDataAccess authDataAccess;

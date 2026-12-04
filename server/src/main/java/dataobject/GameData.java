@@ -13,7 +13,7 @@ public class GameData {
     private String whiteUsername;
     private final String gameName;
     private ChessGame game;
-    private ChessGame.TeamColor winner;
+    private WinningTeam winner;
 
     public GameData(int gameID, String blackUsername, String whiteUsername, String gameName) {
         this.gameID = gameID;
@@ -44,7 +44,7 @@ public class GameData {
         if (winnerStr.isEmpty()) {
             this.winner = null;
         } else {
-            this.winner = ChessGame.TeamColor.fromString(winnerStr);
+            this.winner = WinningTeam.fromString(winnerStr);
         }
     }
 
@@ -68,7 +68,7 @@ public class GameData {
         return game;
     }
 
-    public ChessGame.TeamColor getWinner() {
+    public WinningTeam getWinner() {
         return winner;
     }
 
@@ -88,13 +88,12 @@ public class GameData {
         game.setTeamTurn(game.getTeamTurn().opposite());
     }
 
-    public void setGameWinner(ChessGame.TeamColor winner) throws InvalidMoveException {
+    public void setGameWinner(WinningTeam winningTeam) throws InvalidMoveException {
         if (this.winner != null) {
             throw new InvalidMoveException("Game is already over.");
         }
-        this.winner = winner;
+        this.winner = winningTeam;
     }
-
 
     public boolean isTaken(ChessGame.TeamColor color) {
         if (color == ChessGame.TeamColor.BLACK) {
@@ -126,6 +125,32 @@ public class GameData {
         } else {
             return new GameData(gameID, blackUsername, whiteUsername, gameName, game, winner.toString());
 
+        }
+    }
+
+    public enum WinningTeam {
+        WHITE("White"),
+        BLACK("Black"),
+        TIE("Tie");
+
+        private final String label;
+
+        WinningTeam(String label) {
+            this.label = label;
+        }
+
+        public static WinningTeam fromString(String winnerStr) {
+            for (WinningTeam winningTeam : values()) {
+                if (winningTeam.toString().equalsIgnoreCase(winnerStr)) {
+                    return winningTeam;
+                }
+            }
+            throw new IllegalArgumentException("WinningTeam " + winnerStr + " unknown.");
+        }
+
+        @Override
+        public String toString() {
+            return label;
         }
     }
 }

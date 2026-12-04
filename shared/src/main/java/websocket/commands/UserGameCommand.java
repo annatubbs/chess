@@ -40,6 +40,7 @@ public class UserGameCommand {
         MAKE_MOVE,
         CHECK,
         CHECKMATE,
+        STALEMATE,
         PAUSE,
         LEAVE,
         RESIGN,

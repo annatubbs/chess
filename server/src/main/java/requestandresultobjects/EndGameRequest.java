@@ -1,17 +1,18 @@
 package requestandresultobjects;
 
-import chess.ChessBoard;
 import chess.ChessGame.TeamColor;
+import dataobject.GameData.WinningTeam;
+
 
 public class EndGameRequest {
     private final String authToken;
     private final int gameID;
-    private final TeamColor resigningTeam;
+    private final WinningTeam winningTeam;
 
     public EndGameRequest(String authToken, EndGameHelperInfo helperInfo) {
         this.authToken = authToken;
         this.gameID = helperInfo.gameID;
-        this.resigningTeam = helperInfo.resigningTeam;
+        this.winningTeam = helperInfo.winningTeam;
     }
 
     public String getAuthToken() {
@@ -22,21 +23,17 @@ public class EndGameRequest {
         return gameID;
     }
 
-    public TeamColor getResigningTeam() {
-        return resigningTeam;
-    }
-
-    public TeamColor getWinningTeam() {
-        return resigningTeam.opposite();
+    public WinningTeam getWinningTeam() {
+        return winningTeam;
     }
 
     public static class EndGameHelperInfo {
         private final int gameID;
-        private final TeamColor resigningTeam;
+        private final WinningTeam winningTeam;
 
-        public EndGameHelperInfo(int gameID, TeamColor resigningTeam) {
+        public EndGameHelperInfo(int gameID, String winningTeamStr) {
             this.gameID = gameID;
-            this.resigningTeam = resigningTeam;
+            this.winningTeam = WinningTeam.fromString(winningTeamStr);
         }
     }
 }

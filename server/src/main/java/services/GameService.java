@@ -138,10 +138,6 @@ public class GameService {
             throw new BadRequestException();
         }
 
-        // check if color available
-        if (!gameData.isTaken(endGameRequest.getResigningTeam())) {
-            throw new BadRequestException();
-        }
         try {
             gameData.setGameWinner(endGameRequest.getWinningTeam());
         } catch (Exception e) {

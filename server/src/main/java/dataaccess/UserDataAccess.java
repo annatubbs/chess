@@ -1,6 +1,7 @@
 package dataaccess;
 
 import dataobject.UserData;
+import datatransfer.DataTransfer;
 
 public class UserDataAccess {
 

@@ -1,8 +1,7 @@
-package dataaccess.sql;
+package datatransfer;
 
 import chess.ChessGame;
 import dataaccess.DataAccessException;
-import dataaccess.DataTransfer;
 import dataobject.*;
 
 import java.sql.*;
