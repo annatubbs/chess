@@ -26,6 +26,15 @@ public class ChessGame implements Serializable {
         boardHistory.add(board.deepCopy());
     }
 
+    public ChessGame(ChessBoard board) {
+        teamTurn = TeamColor.WHITE;
+
+        this.board = board;
+
+        boardHistory = new ArrayList<>();
+        boardHistory.add(board.deepCopy());
+    }
+
     public ChessGame(byte[] byteArray) throws Exception {
         try (ObjectInputStream objInStrm = new ObjectInputStream(new ByteArrayInputStream(byteArray))) {
             ChessGame restoredGame = (ChessGame) objInStrm.readObject();
@@ -95,7 +104,7 @@ public class ChessGame implements Serializable {
      * @return Set of valid moves for requested piece, or null if no piece at
      * startPosition
      */
-    public Collection<ChessMove> validMoves(ChessPosition startPosition) throws InvalidMoveException {
+    public Collection<ChessMove> validMoves(ChessPosition startPosition) {
 
         ChessPiece piece = board.getPiece(startPosition);
         if (piece == null) {
@@ -112,13 +121,16 @@ public class ChessGame implements Serializable {
         Collection<ChessMove> validMoves = new ArrayList<>();
 
         for (ChessMove move : possibleMoves) {
-            board = board.movePiece(move); // set board to that move
+            try {
+                board = board.movePiece(move); // set board to that move
 
-            if (!isInCheck(color)) { // check if move puts king in check
-                validMoves.add(move);
+                if (!isInCheck(color)) { // check if move puts king in check
+                    validMoves.add(move);
+                }
+
+                board = (ogBoard.deepCopy()); // reset board to original board
+            } catch (Exception e) {
             }
-
-            board = (ogBoard.deepCopy()); // reset board to original board
         }
 
         return validMoves;
@@ -193,7 +205,7 @@ public class ChessGame implements Serializable {
      * @param teamColor which team to check for checkmate
      * @return True if the specified team is in checkmate
      */
-    public boolean isInCheckmate(TeamColor teamColor) throws InvalidMoveException {
+    public boolean isInCheckmate(TeamColor teamColor) {
 
         if (!isInCheck(teamColor)) {
             return false; // if king not in check, not checkmate
@@ -220,7 +232,7 @@ public class ChessGame implements Serializable {
      * @param teamColor which team to check for stalemate
      * @return True if the specified team is in stalemate, otherwise false
      */
-    public boolean isInStalemate(TeamColor teamColor) throws InvalidMoveException {
+    public boolean isInStalemate(TeamColor teamColor) {
 
         if (isInCheck(teamColor)) {
             return false; // if king in check, not stalemate

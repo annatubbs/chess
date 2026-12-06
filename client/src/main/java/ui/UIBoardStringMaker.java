@@ -26,10 +26,10 @@ public class UIBoardStringMaker {
     }
 
     public String getUIBoardString(ChessBoard board, ChessGame.TeamColor playerColor) {
-        if (playerColor == ChessGame.TeamColor.WHITE) {
-            return toStringWhitePerspective(board);
-        } else { // BLACK
+        if (playerColor == ChessGame.TeamColor.BLACK) {
             return toStringBlackPerspective(board);
+        } else { // WHITE or null (observer)
+            return toStringWhitePerspective(board);
         }
     }
 

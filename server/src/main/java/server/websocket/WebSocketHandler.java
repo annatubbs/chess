@@ -52,13 +52,14 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
                             " in stalemate. Draw game.");
                     break;
                 case PAUSE:
-                    remove(command.getAuthToken(), command.getGameID(), command.getUsername());
                     messageOtherClients(command.getAuthToken(), command.getGameID(), command.getUsername(),
                             " left gameplay for now.", ctx.session);
-                case LEAVE:
                     remove(command.getAuthToken(), command.getGameID(), command.getUsername());
+                    break;
+                case LEAVE:
                     messageOtherClients(command.getAuthToken(), command.getGameID(), command.getUsername(),
                             " left the game.", ctx.session);
+                    remove(command.getAuthToken(), command.getGameID(), command.getUsername());
                     break;
                 case RESIGN:
                     messageOtherClients(command.getAuthToken(), command.getGameID(), command.getUsername(),

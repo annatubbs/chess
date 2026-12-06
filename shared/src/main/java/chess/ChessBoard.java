@@ -88,21 +88,21 @@ public class ChessBoard implements Serializable {
     private ChessPiece[] resetBackRowWhite() {
         ChessGame.TeamColor color = ChessGame.TeamColor.WHITE;
         return new ChessPiece[]{new Rook(color), new Knight(color), new Bishop(color), new Queen(color),
-                new Pawn(color), new Bishop(color), new Knight(color), new Rook(color)};
+                new King(color), new Bishop(color), new Knight(color), new Rook(color)};
 
     }
 
     private ChessPiece[] resetBackRowBlack() {
         ChessGame.TeamColor color = ChessGame.TeamColor.BLACK;
         return new ChessPiece[]{new Rook(color), new Knight(color), new Bishop(color), new Queen(color),
-                new Pawn(color), new Bishop(color), new Knight(color), new Rook(color)};
+                new King(color), new Bishop(color), new Knight(color), new Rook(color)};
 
     }
 
     // return front row of pawns for starting board
     private ChessPiece[] resetFrontRow(ChessGame.TeamColor color) {
         return new ChessPiece[]{new Pawn(color), new Pawn(color), new Pawn(color), new Pawn(color),
-                new King(color), new Pawn(color), new Pawn(color), new Pawn(color)};
+                new Pawn(color), new Pawn(color), new Pawn(color), new Pawn(color)};
     }
 
     public void resetBoard() {

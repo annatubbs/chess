@@ -95,7 +95,7 @@ public class ServerFacade {
 
         ChessPosition startPos = new ChessPosition(indexes[0][0], indexes[0][1]);
         ChessPosition endPos = new ChessPosition(indexes[1][0], indexes[1][1]);
-        return checkMoveValidity(startPos, endPos, board, piece);
+        return checkMoveValidity(startPos, endPos, board, piece, playerColor);
     }
 
     public GameState makeNormalMove(String authToken, String gameID, TeamColor playerColor, int[][] indexes)
@@ -141,12 +141,17 @@ public class ServerFacade {
 
     public void updateGameState(String authToken, String gameID, TeamColor playerColor, GameState gameState)
             throws Exception {
-        if (gameState == GameState.WHITE_IN_CHECKMATE || gameState == GameState.BLACK_IN_CHECKMATE ||
-                gameState == GameState.STALEMATE) {
-            Map<String, Object> body = Map.of("gameID", gameID, "playerColor", playerColor, "gameState", gameState);
-            HttpRequest request = buildRequestWithHeader("PUT", "/endGame", authToken, body);
-            HttpResponse<String> response = sendRequest(request);
+        Map<String, Object> body = switch (gameState) {
+            case WHITE_IN_CHECKMATE -> Map.of("gameID", String.valueOf(gameID), "losingTeam", "White");
+            case BLACK_IN_CHECKMATE -> Map.of("gameID", String.valueOf(gameID), "losingTeam", "Black");
+            case STALEMATE -> Map.of("gameID", String.valueOf(gameID), "losingTeam", "Tie");
+            default -> null; // CONTINUING, WHITE_IN_CHECK, BLACK_IN_CHECK
+        };
+        if (body == null) {
+            return;
         }
+        HttpRequest request = buildRequestWithHeader("PUT", "/endGame", authToken, body);
+        sendRequest(request);
     }
 
 
@@ -297,9 +302,9 @@ public class ServerFacade {
     }
 
     public MoveState checkMoveValidity(ChessPosition startPos, ChessPosition endPos, ChessBoard board,
-                                       ChessPiece piece) {
+                                       ChessPiece piece, TeamColor playerColor) throws Exception {
         Collection<ChessMove> validMoves = getPieceMoves(board, startPos);
-        if (validMoves == null) {
+        if (validMoves == null) { // checks if current move puts other team in check
             return INVALID;
         }
 
@@ -313,6 +318,12 @@ public class ServerFacade {
         if (!isValid) {
             return INVALID;
         }
+
+        ChessBoard testBoard = board.movePiece(new ChessMove(startPos, endPos, null));
+        if (new ChessGame(testBoard).isInCheck(playerColor)) {
+            return OWN_TEAM_IN_CHECK;
+        }
+
         if (endPos.getRow() == 8 && piece.getPieceType() == PieceType.PAWN) {
             return VALID_PROMOTION;
         }

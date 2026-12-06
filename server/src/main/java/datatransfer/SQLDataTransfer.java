@@ -129,10 +129,10 @@ public class SQLDataTransfer implements DataTransfer {
                 conn.rollback();
                 throw e;
             }
-            configureDb();
         } catch (Exception e) {
             throw new DataAccessException(e.getMessage());
         }
+        configureDb();
     }
 
     public boolean containsGameID(int gameID) throws DataAccessException {
@@ -256,14 +256,17 @@ public class SQLDataTransfer implements DataTransfer {
             """
     };
 
-    private void configureDb() throws Exception {
+    private void configureDb() throws DataAccessException {
         DatabaseManager.createDatabase();
 
-        Connection conn = DatabaseManager.getConnection();
-        for (String statement : createStatements) {
-            try (var preparedStatement = conn.prepareStatement(statement)) {
-                preparedStatement.executeUpdate();
+        try (Connection conn = DatabaseManager.getConnection()) {
+            for (String statement : createStatements) {
+                try (var preparedStatement = conn.prepareStatement(statement)) {
+                    preparedStatement.executeUpdate();
+                }
             }
+        } catch (Exception e) {
+            throw new DataAccessException("Error in data access:" + e.getMessage());
         }
     }
 }

@@ -50,7 +50,7 @@ public class DatabaseManager {
             conn.setCatalog(databaseName);
             return conn;
         } catch (SQLException ex) {
-            throw new DataAccessException("Error: failed to get connection", ex);
+            throw new DataAccessException("Error: failed to get connection. " + ex.getCause(), ex);
         }
     }
 

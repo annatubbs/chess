@@ -60,7 +60,8 @@ public class WebSocketFacade extends Endpoint {
     }
 
     public void stalemate(String authToken, int gameID, String username, ChessGame.TeamColor playerColor) {
-        sendCommand(new UserGameCommand(UserGameCommand.CommandType.STALEMATE, authToken, gameID, username, playerColor));
+        sendCommand(new UserGameCommand(UserGameCommand.CommandType.STALEMATE, authToken, gameID, username,
+                playerColor));
     }
 
     public void pause(String authToken, int gameID, String username) {
