@@ -38,43 +38,38 @@ public class WebSocketFacade extends Endpoint {
     public void onOpen(Session session, EndpointConfig endpointConfig) {
     }
 
-    public void joinGame(String authToken, int gameID, String username, ChessGame.TeamColor playerColor) {
-        sendCommand(new UserGameCommand(UserGameCommand.CommandType.CONNECT, authToken, gameID,
-                username, playerColor));
+    public void joinGame(String authToken, int gameID, ChessGame.TeamColor playerColor) {
+        sendCommand(new UserGameCommand(UserGameCommand.CommandType.CONNECT, authToken, gameID, playerColor));
     }
 
-    public void madeMove(String authToken, int gameID, String username, ChessGame.TeamColor playerColor) {
-        sendCommand(new UserGameCommand(UserGameCommand.CommandType.MAKE_MOVE, authToken, gameID,
-                username, playerColor));
+    public void madeMove(String authToken, int gameID, ChessGame.TeamColor playerColor) {
+        sendCommand(new UserGameCommand(UserGameCommand.CommandType.MAKE_MOVE, authToken, gameID, playerColor));
     }
 
-    public void inCheck(String authToken, int gameID, String username, ChessGame.TeamColor attackedTeam) {
-        sendCommand(new UserGameCommand(UserGameCommand.CommandType.CHECK, authToken, gameID, username,
-                attackedTeam));
+    public void inCheck(String authToken, int gameID, ChessGame.TeamColor attackedTeam) {
+        sendCommand(new UserGameCommand(UserGameCommand.CommandType.CHECK, authToken, gameID, attackedTeam));
     }
 
-    public void inCheckMate(String authToken, int gameID, String username, ChessGame.TeamColor losingTeam) {
-        sendCommand(new UserGameCommand(UserGameCommand.CommandType.CHECKMATE, authToken, gameID, username,
-                losingTeam));
+    public void inCheckMate(String authToken, int gameID, ChessGame.TeamColor losingTeam) {
+        sendCommand(new UserGameCommand(UserGameCommand.CommandType.CHECKMATE, authToken, gameID, losingTeam));
 
     }
 
-    public void stalemate(String authToken, int gameID, String username, ChessGame.TeamColor playerColor) {
-        sendCommand(new UserGameCommand(UserGameCommand.CommandType.STALEMATE, authToken, gameID, username,
-                playerColor));
+    public void stalemate(String authToken, int gameID, ChessGame.TeamColor playerColor) {
+        sendCommand(new UserGameCommand(UserGameCommand.CommandType.STALEMATE, authToken, gameID, playerColor));
     }
 
-    public void pause(String authToken, int gameID, String username) {
-        sendCommand(new UserGameCommand(UserGameCommand.CommandType.PAUSE, authToken, gameID, username));
+    public void pause(String authToken, int gameID) {
+        sendCommand(new UserGameCommand(UserGameCommand.CommandType.PAUSE, authToken, gameID));
     }
 
-    public void leave(String authToken, int gameID, String username) {
-        sendCommand(new UserGameCommand(UserGameCommand.CommandType.LEAVE, authToken, gameID, username));
+    public void leave(String authToken, int gameID) {
+        sendCommand(new UserGameCommand(UserGameCommand.CommandType.LEAVE, authToken, gameID));
 
     }
 
-    public void resign(String authToken, int gameID, String username, ChessGame.TeamColor resignTeam) {
-        sendCommand(new UserGameCommand(UserGameCommand.CommandType.RESIGN, authToken, gameID, username, resignTeam));
+    public void resign(String authToken, int gameID, ChessGame.TeamColor resignTeam) {
+        sendCommand(new UserGameCommand(UserGameCommand.CommandType.RESIGN, authToken, gameID, resignTeam));
     }
 
     private void sendCommand(UserGameCommand command) {
