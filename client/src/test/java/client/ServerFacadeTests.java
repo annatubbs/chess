@@ -1,5 +1,6 @@
 package client;
 
+import chess.ChessBoard;
 import chess.ChessGame;
 import client.server.ServerFacade;
 import org.junit.jupiter.api.Test;
@@ -100,8 +101,7 @@ class ServerFacadeTests {
         create(loginData);
         String authToken = loginData.get("authToken");
         Map<String, Object> result = play(authToken);
-        String board = serverFacade.getGameBoard(authToken, String.valueOf(result.get("gameID")),
-                ChessGame.TeamColor.fromString(result.get("playerColor").toString()));
+        ChessBoard board = serverFacade.getGame(authToken, String.valueOf(result.get("gameID"))).getBoard();
 
         Assertions.assertNotNull(board);
     }

@@ -1,5 +1,6 @@
 package websocket.messages;
 
+import chess.ChessGame;
 import com.google.gson.Gson;
 
 import java.util.Objects;
@@ -13,6 +14,7 @@ import java.util.Objects;
 public class ServerMessage {
     ServerMessageType serverMessageType;
     String message;
+    ChessGame game;
 
     public enum ServerMessageType {
         LOAD_GAME,
@@ -20,9 +22,22 @@ public class ServerMessage {
         NOTIFICATION
     }
 
-    public ServerMessage(ServerMessageType type, String message) {
-        this.serverMessageType = type;
+    public ServerMessage(ServerMessageType serverMessageType, String message) {
+        this.serverMessageType = serverMessageType;
         this.message = message;
+        this.game = null;
+    }
+
+    public ServerMessage(ServerMessageType serverMessageType, ChessGame game) {
+        this.serverMessageType = serverMessageType;
+        this.message = null;
+        this.game = game;
+    }
+
+    public ServerMessage(ServerMessageType serverMessageType, String message, ChessGame game) {
+        this.serverMessageType = serverMessageType;
+        this.message = message;
+        this.game = game;
     }
 
     public ServerMessageType getServerMessageType() {
@@ -30,7 +45,15 @@ public class ServerMessage {
     }
 
     public String getMessage() {
-        return new Gson().toJson(message).replace("\"", "");
+        String msg = new Gson().toJson(message).replace("\"", "");
+        if (msg.equals("null")) {
+            return "";
+        }
+        return msg;
+    }
+
+    public ChessGame getGame() {
+        return game;
     }
 
     @Override

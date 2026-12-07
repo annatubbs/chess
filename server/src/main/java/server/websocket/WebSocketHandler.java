@@ -1,7 +1,10 @@
 package server.websocket;
 
+import chess.ChessGame;
 import com.google.gson.Gson;
-import dataaccess.AuthDataAccess;
+import dataaccess.DataAccess;
+import dataobject.GameData;
+import dataobject.GameData.WinningTeam;
 import io.javalin.websocket.WsConnectHandler;
 import io.javalin.websocket.WsConnectContext;
 import io.javalin.websocket.WsCloseHandler;
@@ -17,10 +20,10 @@ import chess.ChessGame.TeamColor;
 public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsCloseHandler {
 
     private final ConnectionManager games = new ConnectionManager();
-    private AuthDataAccess authDataAccess;
+    private DataAccess dataAccess;
 
-    public WebSocketHandler(AuthDataAccess authDataAccess) {
-        this.authDataAccess = authDataAccess;
+    public WebSocketHandler(DataAccess dataAccess) {
+        this.dataAccess = dataAccess;
     }
 
     @Override
@@ -30,34 +33,31 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
     }
 
     @Override
-    public void handleMessage(WsMessageContext ctx) {
+    public void handleMessage(WsMessageContext ctx) throws Exception {
+        UserGameCommand command = new Gson().fromJson(ctx.message(), UserGameCommand.class);
         try {
-            UserGameCommand command = new Gson().fromJson(ctx.message(), UserGameCommand.class);
             switch (command.getCommandType()) {
                 case CONNECT:
-                    joinGame(command.getAuthToken(), command.getGameID(), command.getPlayerColor(), ctx.session);
+                    joinGame(command.getAuthToken(), command.getGameID(), ctx.session);
                     break;
                 case MAKE_MOVE:
-                    messageOtherClients(command.getAuthToken(), command.getGameID()," moved.", ctx.session);
-                    turn(command.getAuthToken(), command.getGameID(), command.getPlayerColor());
+                    makeMove(command.getAuthToken(), command.getGameID(), ctx.session);
                     break;
                 case CHECK:
-                    TeamColor attackedTeam = command.getPlayerColor();
-                    messageAllClients(command.getAuthToken(), command.getGameID(), attackedTeam, " in check.");
-                    turn(command.getAuthToken(), command.getGameID(), attackedTeam.opposite());
+//                    messageAllClients(command.getAuthToken(), command.getGameID(), attackedTeam, " in check.");
+//                    turn(command.getAuthToken(), command.getGameID(), attackedTeam.opposite());
                     break;
                 case CHECKMATE:
-                    TeamColor losingTeam = command.getPlayerColor();
-                    messageAllClients(command.getAuthToken(), command.getGameID(), losingTeam, " in checkmate.");
-                    endGame(command.getAuthToken(), command.getGameID(), losingTeam);
+//                    messageAllClients(command.getAuthToken(), command.getGameID(), losingTeam, " in checkmate.");
+//                    endGame(command.getAuthToken(), command.getGameID(), losingTeam);
                     break;
                 case STALEMATE:
-                    messageAllClients(command.getAuthToken(), command.getGameID(), command.getPlayerColor(),
+                    messageAllClients(command.getAuthToken(), command.getGameID(),
                             " in stalemate. Draw game.");
                     break;
                 case PAUSE:
                     messageOtherClients(command.getAuthToken(), command.getGameID(), " left gameplay for now.",
-                                        ctx.session);
+                            ctx.session);
                     remove(command.getAuthToken(), command.getGameID());
                     break;
                 case LEAVE:
@@ -67,11 +67,12 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
                     break;
                 case RESIGN:
                     messageOtherClients(command.getAuthToken(), command.getGameID(), " resigned.", ctx.session);
-                    endGame(command.getAuthToken(), command.getGameID(), command.getPlayerColor());
+                    endGame(command.getAuthToken(), command.getGameID());
                     break;
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            games.broadcastToAll(command.getGameID(), ctx.session,
+                    new ServerMessage(ServerMessage.ServerMessageType.ERROR, e.getMessage()));
         }
     }
 
@@ -80,12 +81,12 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         System.out.println("Websocket closed");
     }
 
-    public void joinGame(String authToken, int gameID, TeamColor playerColor,
-                         Session session) throws Exception {
-        String username = authDataAccess.getAuth(authToken).getUsername();
+    public void joinGame(String authToken, int gameID, Session session) throws Exception {
+        String username = dataAccess.getAuthDataAccess().getAuth(authToken).getUsername();
         games.addPlayer(gameID, username, session);
 
         // make notification:
+        TeamColor playerColor = getCurrPlayerColor(username, gameID);
         String message = username + " joined as ";
         if (playerColor == null) {
             message += "observer";
@@ -94,35 +95,64 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         }
         message += ".";
 
-        games.broadcast(gameID, session, new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION, message));
+        games.broadcastToAll(gameID, session, new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION, message)); // problem here!!!
+        ChessGame game = dataAccess.getGameDataAccess().getGame(gameID);
+        games.broadcastToOne(gameID, session, new ServerMessage(ServerMessage.ServerMessageType.LOAD_GAME, game));
+    }
+
+    private void makeMove(String authToken, int gameID, Session session)
+            throws Exception {
+        String username = dataAccess.getAuthDataAccess().getAuth(authToken).getUsername();
+        String message = username + " made a move.";
+        games.broadcastToAll(gameID, session, new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION, message));
+
+        ChessGame game = dataAccess.getGameDataAccess().getGame(gameID);
+        games.broadcastToAll(gameID, null, new ServerMessage(ServerMessage.ServerMessageType.LOAD_GAME,
+                game));
     }
 
     public void remove(String authToken, int gameID) throws Exception {
-        String username = authDataAccess.getAuth(authToken).getUsername();
+        String username = dataAccess.getAuthDataAccess().getAuth(authToken).getUsername();
         games.removePlayer(gameID, username);
     }
 
     public void messageOtherClients(String authToken, int gameID, String action, Session session)
             throws Exception {
-        String username = authDataAccess.getAuth(authToken).getUsername();
+        String username = dataAccess.getAuthDataAccess().getAuth(authToken).getUsername();
         String message = username + action;
-        games.broadcast(gameID, session, new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION, message));
+        games.broadcastToAll(gameID, session, new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION, message));
     }
 
-    public void messageAllClients(String authToken, int gameID, TeamColor playerColor, String action)
+    public void messageAllClients(String authToken, int gameID, String action)
             throws Exception {
-        games.broadcast(gameID, null, new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION,
+        String username = dataAccess.getAuthDataAccess().getAuth(authToken).getUsername();
+        TeamColor playerColor = getCurrPlayerColor(username, gameID);
+
+        games.broadcastToAll(gameID, null, new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION,
                 playerColor.toString() + action));
     }
 
-    public void turn(String authToken, int gameID, TeamColor playerColor) throws Exception {
-        games.broadcast(gameID, null, new ServerMessage(ServerMessage.ServerMessageType.LOAD_GAME,
-                playerColor.opposite().toString() + " move."));
+    public void endGame(String authToken, int gameID) throws Exception {
+        WinningTeam winningTeam = getWinner(gameID);
+
+        games.broadcastToAll(gameID, null, new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION,
+                winningTeam.toString() + " wins!"));
     }
 
-    public void endGame(String authToken, int gameID, TeamColor losingTeam) throws Exception {
-        games.broadcast(gameID, null, new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION,
-                losingTeam.opposite().toString() + " wins!"));
+    private TeamColor getCurrPlayerColor(String username, int gameID) throws Exception {
+        GameData gameData = dataAccess.getGameDataAccess().getGameData(gameID);
+
+        if (gameData.getWhiteUsername().equals(username)) {
+            return TeamColor.WHITE;
+        } else if (gameData.getBlackUsername().equals(username)) {
+            return TeamColor.BLACK;
+        } else {
+            return null;
+        }
     }
 
+    private WinningTeam getWinner(int gameID) throws Exception {
+        GameData gameData = dataAccess.getGameDataAccess().getGameData(gameID);
+        return gameData.getWinner();
+    }
 }

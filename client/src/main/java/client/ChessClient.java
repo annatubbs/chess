@@ -1,10 +1,13 @@
 package client;
 
+import chess.ChessBoard;
+import chess.ChessGame;
 import chess.ChessGame.TeamColor;
 import client.clientprograminfo.*;
 import client.server.ServerFacade;
 import client.websocket.NotificationHandler;
 import client.websocket.WebSocketFacade;
+import ui.UIBoardStringMaker;
 import websocket.messages.ServerMessage;
 
 import java.util.*;
@@ -65,8 +68,13 @@ public class ChessClient implements NotificationHandler {
     public void notify(ServerMessage serverMessage) {
         try {
             switch (serverMessage.getServerMessageType()) {
-                case NOTIFICATION -> System.out.println("\nNotification: " + serverMessage.getMessage());
-                case LOAD_GAME -> System.out.println("\n" + redrawBoard() + "\n" + serverMessage.getMessage());
+                case NOTIFICATION:
+                    System.out.println("\nNotification: " + serverMessage.getMessage());
+                    break;
+                case LOAD_GAME:
+                    String boardString = getBoardString(serverMessage.getGame(), gameInfo.getPlayerColor());
+                    System.out.println("\n" + boardString + "\n");
+                    break;
             }
         } catch (Exception e) {
             System.out.println("Error printing chessboard");
@@ -212,13 +220,12 @@ public class ChessClient implements NotificationHandler {
                     TeamColor.fromString(params[0]));
 
             // websocket
-            ws.joinGame(clientInfo.getAuthToken(), ((Double) gameDataMap.get("gameID")).intValue(),
-                        gameInfo.getPlayerColor());
+            ws.joinGame(clientInfo.getAuthToken(), ((Double) gameDataMap.get("gameID")).intValue());
 
             String msg = "Playing " + formatGameDataStr(gameDataMap.get("gameName").toString(),
                     switchNullToEmptyObj(gameDataMap.get("whiteUsername")),
-                    switchNullToEmptyObj(gameDataMap.get("blackUsername")), "") + "\n";
-            return msg.replaceFirst("\\R$", "") + "\n" + redrawBoard();
+                    switchNullToEmptyObj(gameDataMap.get("blackUsername")), "");
+            return msg.replaceFirst("\\R$", "") + "\n";
 
         } catch (Exception e) {
             return e.getMessage(); // **** Can't give cs jargon!!
@@ -245,13 +252,14 @@ public class ChessClient implements NotificationHandler {
             gameInfo = new ClientGameInfo(gameID, gameName, ClientGameInfo.Role.OBSERVER);
 
             // websocket
-            ws.joinGame(clientInfo.getAuthToken(), ((Double) gameDataMap.get("gameID")).intValue(), null);
+            ws.joinGame(clientInfo.getAuthToken(), ((Double) gameDataMap.get("gameID")).intValue());
 
-            return "Observing " + redrawBoard();
+            return "Observing ";
         } catch (Exception e) {
             return e.getMessage();
         }
     }
+
 
     private String redrawBoard() throws Exception {
         if (clientInfo.getState() == ClientState.LOGGED_OUT) {
@@ -259,8 +267,8 @@ public class ChessClient implements NotificationHandler {
         } else if (clientInfo.getState() == ClientState.LOGGED_IN) {
             return "Please join a game to view the board.";
         }
-        String boardStr = server.getGameBoard(clientInfo.getAuthToken(), String.valueOf(gameInfo.getGameID()),
-                gameInfo.getPlayerColor());
+        ChessGame game = server.getGame(clientInfo.getAuthToken(), String.valueOf(gameInfo.getGameID()));
+        String boardStr = getBoardString(game, gameInfo.getPlayerColor());
 
         return "Game: " + gameInfo.getGameName() + "\n" + boardStr;
     }
@@ -298,25 +306,25 @@ public class ChessClient implements NotificationHandler {
                         gameInfo.getPlayerColor(), indexes);
         }
 
-        switch (gameState) {
+        switch (gameState) { // combine statements
             case CONTINUING:
-                ws.madeMove(clientInfo.getAuthToken(), gameInfo.getGameID(), gameInfo.getPlayerColor());
+                ws.madeMove(clientInfo.getAuthToken(), gameInfo.getGameID());
                 break;
             case WHITE_IN_CHECK:
-                ws.inCheck(clientInfo.getAuthToken(), gameInfo.getGameID(), TeamColor.WHITE);
+                ws.inCheck(clientInfo.getAuthToken(), gameInfo.getGameID());
                 break;
             case BLACK_IN_CHECK:
-                ws.inCheck(clientInfo.getAuthToken(), gameInfo.getGameID(), TeamColor.BLACK);
+                ws.inCheck(clientInfo.getAuthToken(), gameInfo.getGameID());
                 break;
             case WHITE_IN_CHECKMATE:
-                ws.inCheckMate(clientInfo.getAuthToken(), gameInfo.getGameID(), TeamColor.WHITE);
+                ws.inCheckMate(clientInfo.getAuthToken(), gameInfo.getGameID());
                 break;
             case BLACK_IN_CHECKMATE:
-                ws.inCheckMate(clientInfo.getAuthToken(), gameInfo.getGameID(), TeamColor.BLACK);
+                ws.inCheckMate(clientInfo.getAuthToken(), gameInfo.getGameID());
                 ;
                 break;
             case STALEMATE:
-                ws.stalemate(clientInfo.getAuthToken(), gameInfo.getGameID(), TeamColor.BLACK);
+                ws.stalemate(clientInfo.getAuthToken(), gameInfo.getGameID());
                 break;
         }
         return "";
@@ -363,7 +371,6 @@ public class ChessClient implements NotificationHandler {
         }
 
         try {
-
             if (clientInfo.getState() == ClientState.PLAYING) {
                 int gameID = gameInfo.getGameID();
                 Map<String, Object> result = server.leave(clientInfo.getAuthToken(),
@@ -396,7 +403,7 @@ public class ChessClient implements NotificationHandler {
             String msg = "Resigned from game " + gameInfo.getGameName();
 
             // websocket
-            ws.resign(clientInfo.getAuthToken(), gameInfo.getGameID(), gameInfo.getPlayerColor());
+            ws.resign(clientInfo.getAuthToken(), gameInfo.getGameID());
 
             clientInfo.setState(ClientState.LOGGED_IN);
             gameInfo = new ClientGameInfo();
@@ -408,6 +415,7 @@ public class ChessClient implements NotificationHandler {
     }
 
     private String quit() {
+        ws.leave(clientInfo.getAuthToken(), gameInfo.getGameID());
         stopProg = true;
         return "\nHave a great day!";
     }
@@ -473,6 +481,12 @@ public class ChessClient implements NotificationHandler {
         }
 
         return str;
+    }
+
+    private String getBoardString(ChessGame game, TeamColor playerColor) {
+        ChessBoard board = game.getBoard();
+        UIBoardStringMaker uiBoardStringMaker = new UIBoardStringMaker();
+        return uiBoardStringMaker.getUIBoardString(board, playerColor);
     }
 
     private String gameListToString(ArrayList<Map<String, Object>> gameList) {

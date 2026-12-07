@@ -30,7 +30,20 @@ public class ConnectionManager {
         games.replace(gameID, connections);
     }
 
-    public void broadcast(int gameID, Session excludeSession, ServerMessage serverMessage) throws IOException {
+    public void broadcastToOne(int gameID, Session targetSession, ServerMessage serverMessage) throws IOException {
+        String msg = serverMessage.toString();
+        Map<String, Session> connections = games.get(gameID);
+
+        for (Session s : connections.values()) {
+            if (s.isOpen()) {
+                if (s.equals(targetSession)) {
+                    s.getRemote().sendString(msg); // >WebSocketFacade.onMessage()
+                }
+            }
+        }
+    }
+
+    public void broadcastToAll(int gameID, Session excludeSession, ServerMessage serverMessage) throws IOException {
         String msg = serverMessage.toString();
         Map<String, Session> connections = games.get(gameID);
 

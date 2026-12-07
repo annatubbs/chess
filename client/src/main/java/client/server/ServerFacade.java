@@ -70,10 +70,8 @@ public class ServerFacade {
         return responseMap.get("games");
     }
 
-    public String getGameBoard(String authToken, String gameID, TeamColor playerColor) throws Exception {
-        ChessBoard board = getChessGame(authToken, gameID).getBoard();
-        UIBoardStringMaker uiBoardStringMaker = new UIBoardStringMaker();
-        return uiBoardStringMaker.getUIBoardString(board, playerColor);
+    public ChessGame getGame(String authToken, String gameID) throws Exception {
+        return getChessGame(authToken, gameID);
     }
 
     public MoveState checkMove(String authToken, String gameID, TeamColor playerColor, int[][] indexes)

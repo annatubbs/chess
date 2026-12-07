@@ -38,25 +38,25 @@ public class WebSocketFacade extends Endpoint {
     public void onOpen(Session session, EndpointConfig endpointConfig) {
     }
 
-    public void joinGame(String authToken, int gameID, ChessGame.TeamColor playerColor) {
-        sendCommand(new UserGameCommand(UserGameCommand.CommandType.CONNECT, authToken, gameID, playerColor));
+    public void joinGame(String authToken, int gameID) {
+        sendCommand(new UserGameCommand(UserGameCommand.CommandType.CONNECT, authToken, gameID));
     }
 
-    public void madeMove(String authToken, int gameID, ChessGame.TeamColor playerColor) {
-        sendCommand(new UserGameCommand(UserGameCommand.CommandType.MAKE_MOVE, authToken, gameID, playerColor));
+    public void madeMove(String authToken, int gameID) {
+        sendCommand(new UserGameCommand(UserGameCommand.CommandType.MAKE_MOVE, authToken, gameID));
     }
 
-    public void inCheck(String authToken, int gameID, ChessGame.TeamColor attackedTeam) {
-        sendCommand(new UserGameCommand(UserGameCommand.CommandType.CHECK, authToken, gameID, attackedTeam));
+    public void inCheck(String authToken, int gameID) {
+        sendCommand(new UserGameCommand(UserGameCommand.CommandType.CHECK, authToken, gameID));
     }
 
-    public void inCheckMate(String authToken, int gameID, ChessGame.TeamColor losingTeam) {
-        sendCommand(new UserGameCommand(UserGameCommand.CommandType.CHECKMATE, authToken, gameID, losingTeam));
+    public void inCheckMate(String authToken, int gameID) {
+        sendCommand(new UserGameCommand(UserGameCommand.CommandType.CHECKMATE, authToken, gameID));
 
     }
 
-    public void stalemate(String authToken, int gameID, ChessGame.TeamColor playerColor) {
-        sendCommand(new UserGameCommand(UserGameCommand.CommandType.STALEMATE, authToken, gameID, playerColor));
+    public void stalemate(String authToken, int gameID) {
+        sendCommand(new UserGameCommand(UserGameCommand.CommandType.STALEMATE, authToken, gameID));
     }
 
     public void pause(String authToken, int gameID) {
@@ -68,8 +68,8 @@ public class WebSocketFacade extends Endpoint {
 
     }
 
-    public void resign(String authToken, int gameID, ChessGame.TeamColor resignTeam) {
-        sendCommand(new UserGameCommand(UserGameCommand.CommandType.RESIGN, authToken, gameID, resignTeam));
+    public void resign(String authToken, int gameID) {
+        sendCommand(new UserGameCommand(UserGameCommand.CommandType.RESIGN, authToken, gameID));
     }
 
     private void sendCommand(UserGameCommand command) {
