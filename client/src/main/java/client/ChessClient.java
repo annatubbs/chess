@@ -27,7 +27,6 @@ public class ChessClient implements NotificationHandler {
     public ChessClient(String serverUrl) {
         server = new ServerFacade(serverUrl);
         ws = new WebSocketFacade(serverUrl, this);
-
         clientInfo = new ClientInfo();
         gameInfo = new ClientGameInfo();
         stopProg = false;
@@ -120,9 +119,8 @@ public class ChessClient implements NotificationHandler {
             return "Already logged in.";
         }
         if (params.length != 3) {
-            return "Incorrect format\n " + InputStrsMap.userCommandMap.get("register");
+            return "Incorrect format\n " + InputStrsMap.USER_COMMAND_MAP.get("register");
         }
-
         Map<String, String> result = server.register(params);
         clientInfo = new ClientInfo(result.get("username"), result.get("authToken"), ClientState.LOGGED_IN);
 
@@ -133,11 +131,9 @@ public class ChessClient implements NotificationHandler {
         if (clientInfo.getState() != ClientState.LOGGED_OUT) {
             return "Already logged in.";
         }
-
         if (params.length != 2) {
-            return "Incorrect format\n " + InputStrsMap.userCommandMap.get("login");
+            return "Incorrect format\n " + InputStrsMap.USER_COMMAND_MAP.get("login");
         }
-
         Map<String, String> result = server.login(params);
         clientInfo = new ClientInfo(result.get("username"), result.get("authToken"), ClientState.LOGGED_IN);
         return "Welcome " + clientInfo.getUsername() + "!";
@@ -147,7 +143,6 @@ public class ChessClient implements NotificationHandler {
         if (clientInfo.getState() == ClientState.LOGGED_OUT) {
             return "Not logged in.";
         }
-
         Map<String, String> result = server.logout(clientInfo.getAuthToken());
         clientInfo = new ClientInfo();
         return "Logged out " + result.get("username") + ".";
@@ -161,9 +156,8 @@ public class ChessClient implements NotificationHandler {
             return "Please pause current name to create another";
         }
         if (params.length != 1) {
-            return "Incorrect format \n " + InputStrsMap.userCommandMap.get("create");
+            return "Incorrect format \n " + InputStrsMap.USER_COMMAND_MAP.get("create");
         }
-
         Map<String, String> result = server.create(clientInfo.getAuthToken(), params);
         return "Created " + formatGameDataStr(params[0], "", "", "");
     }
@@ -172,7 +166,6 @@ public class ChessClient implements NotificationHandler {
         if (clientInfo.getState() == ClientState.LOGGED_OUT) {
             return "Please log in to view games.";
         }
-
         ArrayList<Map<String, Object>> gameList = server.list(clientInfo.getAuthToken());
         return "Games:\n" + gameListToString(gameList);
     }
@@ -182,9 +175,8 @@ public class ChessClient implements NotificationHandler {
             return "Please log in to play games.";
         }
         if (params.length != 2) {
-            return "Incorrect format \n " + InputStrsMap.userCommandMap.get("play");
+            return "Incorrect format \n " + InputStrsMap.USER_COMMAND_MAP.get("play");
         }
-
         TeamColor playerColor = TeamColor.fromString(params[0]);
         String gameIndex = params[1]; // use index to get game's data
         Map<String, Object> gameDataMap = server.getGameDataByIndex(clientInfo.getAuthToken(), gameIndex);
@@ -192,7 +184,6 @@ public class ChessClient implements NotificationHandler {
         if (gameDataMap.get("winner") != null) {
             return "This game is already over.";
         }
-
         if (!alreadyIsPlayer(gameDataMap, playerColor)) {
             String gameID = gameDataMap.get("gameID").toString();
             params[1] = gameID;
@@ -205,9 +196,7 @@ public class ChessClient implements NotificationHandler {
                 gameDataMap.get("gameName").toString(), ClientGameInfo.Role.PLAYER,
                 TeamColor.fromString(params[0]));
 
-        // websocket
         ws.joinGame(clientInfo.getAuthToken(), ((Double) gameDataMap.get("gameID")).intValue());
-
         String msg = "Playing " + formatGameDataStr(gameDataMap.get("gameName").toString(),
                 switchNullToEmptyObj(gameDataMap.get("whiteUsername")),
                 switchNullToEmptyObj(gameDataMap.get("blackUsername")), "");
@@ -222,9 +211,8 @@ public class ChessClient implements NotificationHandler {
             return "Please pause current game to observe a different game.";
         }
         if (params.length != 1) {
-            return "Incorrect format \n " + InputStrsMap.userCommandMap.get("observe");
+            return "Incorrect format \n " + InputStrsMap.USER_COMMAND_MAP.get("observe");
         }
-
         String gameIndex = params[0]; // use index to get game's data
         Map<String, Object> gameDataMap = server.getGameDataByIndex(clientInfo.getAuthToken(), gameIndex);
         int gameID = (int) Double.parseDouble(gameDataMap.get("gameID").toString());
@@ -232,7 +220,6 @@ public class ChessClient implements NotificationHandler {
 
         clientInfo.setState(ClientState.OBSERVING);
         gameInfo = new ClientGameInfo(gameID, gameName, ClientGameInfo.Role.OBSERVER);
-
         ws.joinGame(clientInfo.getAuthToken(), ((Double) gameDataMap.get("gameID")).intValue());
         return "";
     }
@@ -246,7 +233,6 @@ public class ChessClient implements NotificationHandler {
         }
         ChessGame game = server.getGame(clientInfo.getAuthToken(), String.valueOf(gameInfo.getGameID()));
         String boardStr = getBoardString(game, gameInfo.getPlayerColor());
-
         return "Game: " + gameInfo.getGameName() + "\n" + boardStr;
     }
 
@@ -255,11 +241,9 @@ public class ChessClient implements NotificationHandler {
             return "You are not in a game";
         }
         if (params.length != 2) {
-            return "Incorrect format \n " + InputStrsMap.userCommandMap.get("move");
+            return "Incorrect format \n " + InputStrsMap.USER_COMMAND_MAP.get("move");
         }
-
         int[][] indexes = new int[][]{getPieceIndex(params[0]), getPieceIndex(params[1])};
-
         assert indexes[1] != null;
         GameState gameState = GameState.CONTINUING;
         switch (server.checkMove(clientInfo.getAuthToken(), String.valueOf(gameInfo.getGameID()),
@@ -313,9 +297,8 @@ public class ChessClient implements NotificationHandler {
             return "You are not in a game";
         }
         if (params.length != 1) {
-            return "Incorrect format \n " + InputStrsMap.userCommandMap.get("options");
+            return "Incorrect format \n " + InputStrsMap.USER_COMMAND_MAP.get("options");
         }
-
         int[] pieceIndex = getPieceIndex(params[0]);
         String highlightBoardStr = server.getValidMoveBoard(clientInfo.getAuthToken(),
                 String.valueOf(gameInfo.getGameID()), gameInfo.getPlayerColor(), pieceIndex);
@@ -329,7 +312,6 @@ public class ChessClient implements NotificationHandler {
         } else if (clientInfo.getState() != ClientState.PLAYING) {
             return "You are not playing a game.";
         }
-
         ws.pause(clientInfo.getAuthToken(), gameInfo.getGameID());
         clientInfo.setState(ClientState.LOGGED_IN);
         gameInfo = new ClientGameInfo();
@@ -342,11 +324,9 @@ public class ChessClient implements NotificationHandler {
         } else if (clientInfo.getState() == ClientState.LOGGED_IN) {
             return "You are not in a game.";
         }
-
         if (!wantsToDo("leave the game")) {
             return "Did not leave the game.";
         }
-
         if (clientInfo.getState() == ClientState.PLAYING) {
             int gameID = gameInfo.getGameID();
             Map<String, Object> result = server.leave(clientInfo.getAuthToken(),
@@ -366,15 +346,12 @@ public class ChessClient implements NotificationHandler {
         } else if (clientInfo.getState() != ClientState.PLAYING) {
             return "You are not playing a game.";
         }
-
         if (!wantsToDo("resign")) {
             return "Did not resign.";
         }
-
         server.resign(clientInfo.getAuthToken(), gameInfo.getGameID(), gameInfo.getPlayerColor());
         String msg = "Resigned from game " + gameInfo.getGameName();
 
-        // websocket
         ws.resign(clientInfo.getAuthToken(), gameInfo.getGameID());
 
         clientInfo.setState(ClientState.LOGGED_IN);
@@ -409,19 +386,19 @@ public class ChessClient implements NotificationHandler {
         String msg = SET_TEXT_BOLD + "Options:" + SET_TEXT_FAINT + "\n";
         if (clientInfo.getState() == ClientState.LOGGED_OUT) {
             for (String option : new String[]{"login", "register", "list", "quit", "help"}) {
-                msg += InputStrsMap.userCommandMap.get(option) + "\n";
+                msg += InputStrsMap.USER_COMMAND_MAP.get(option) + "\n";
             }
         } else if (clientInfo.getState() == ClientState.LOGGED_IN) {
             for (String option : new String[]{"logout", "create", "list", "play", "quit", "help"}) {
-                msg += InputStrsMap.userCommandMap.get(option) + "\n";
+                msg += InputStrsMap.USER_COMMAND_MAP.get(option) + "\n";
             }
         } else if (clientInfo.getState() == ClientState.PLAYING) {
             for (String option : new String[]{"board", "options", "move", "pause", "resign", "quit", "help"}) {
-                msg += InputStrsMap.userCommandMap.get(option) + "\n";
+                msg += InputStrsMap.USER_COMMAND_MAP.get(option) + "\n";
             }
         } else { // OBSERVING
             for (String option : new String[]{"logout", "board", "leave", "quit", "help"}) {
-                msg += InputStrsMap.userCommandMap.get(option) + "\n";
+                msg += InputStrsMap.USER_COMMAND_MAP.get(option) + "\n";
             }
         }
 
@@ -450,11 +427,9 @@ public class ChessClient implements NotificationHandler {
         String str = "game: " + gameName + "\n" +
                 "\tWHITE_PLAYER: " + switchNullToEmptyStr(whiteUserName) + "\n" +
                 "\tBLACK_PLAYER: " + switchNullToEmptyStr(blackUserName) + "\n";
-
         if (!winner.isEmpty()) {
             return str += "\t  winner: " + winner + "\n";
         }
-
         return str;
     }
 
@@ -524,10 +499,9 @@ public class ChessClient implements NotificationHandler {
         if (!positionName.matches(regex)) {
             return null;
         }
-
         char[] posChars = positionName.toCharArray();
         int rowIndex = posChars[1] - '0';
-        int colIndex = InputStrsMap.rowCharToIntMap.get(posChars[0]);
+        int colIndex = InputStrsMap.ROW_CHAR_TO_INT_MAP.get(posChars[0]);
 
         return new int[]{rowIndex, colIndex};
     }

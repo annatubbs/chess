@@ -6,7 +6,7 @@ public class InputStrsMap {
     private InputStrsMap() {
     }
 
-    public static final Map<String, String> userCommandMap = Map.ofEntries(
+    public static final Map<String, String> USER_COMMAND_MAP = Map.ofEntries(
             Map.entry("login", "Login as an existing user: \"login\" <USERNAME> <PASSWORD>"),
             Map.entry("register", "Register as a new user: \"register\" <USERNAME> <PASSWORD> <EMAIL>"),
             Map.entry("logout", "Logout: \"logout\""),
@@ -23,7 +23,7 @@ public class InputStrsMap {
             Map.entry("quit", "Quit: \"quit\""),
             Map.entry("help", "Help: \"help\""));
 
-    public static final Map<Character, Integer> rowCharToIntMap = Map.of('a', 1, 'b', 2, 'c', 3,
+    public static final Map<Character, Integer> ROW_CHAR_TO_INT_MAP = Map.of('a', 1, 'b', 2, 'c', 3,
             'd', 4, 'e', 5, 'f', 6, 'g', 7, 'h', 8);
 
 }
