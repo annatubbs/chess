@@ -30,14 +30,14 @@ public class UserService {
         String username = registerRequest.getUsername();
 
         if (userDataAccess.getUser(username) != null) {
-            throw new AlreadyTakenException();
+            throw new AlreadyTakenException("This username is already taken.");
         }
 
         try {
             UserData userData = new UserData(registerRequest);
             userDataAccess.createUser(userData);
         } catch (Exception e) {
-            throw new BadRequestException(e);
+            throw new BadRequestException("Invalid username or password.");
         }
 
         AuthData authData = generateAuth(username);

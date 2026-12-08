@@ -18,6 +18,8 @@ import websocket.commands.UserGameCommand;
 import websocket.messages.ServerMessage;
 import chess.ChessGame.TeamColor;
 
+import java.io.IOException;
+
 
 public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsCloseHandler {
 
@@ -55,7 +57,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
                 case STALEMATE:
 //                    messageAllClients(command.getAuthToken(), command.getGameID(),
 //                            " in stalemate. Draw game.");
-//                    break;
+                    break;
                 case PAUSE:
                     messageOtherClients(command.getAuthToken(), command.getGameID(), " left gameplay for now.",
                             ctx.session);
@@ -69,9 +71,12 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
                     messageAllClients(command.getAuthToken(), command.getGameID(), " resigned.");
                     endGame(command.getAuthToken(), command.getGameID());
                     break;
+                case ERROR:
+                    errorMessage(command.getMessage(), ctx.session);
+                    break;
             }
         } catch (Exception e) {
-            games.broadcastToAll(command.getGameID(), ctx.session,
+            games.broadcastErrorMsg(ctx.session,
                     new ServerMessage(ServerMessage.ServerMessageType.ERROR, e.getMessage()));
         }
     }
@@ -112,7 +117,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         if (lastMove == null) {
             throw new RuntimeException("Error: game move history empty when move was just made");
         } else {
-            message += lastMove.toString() + ". ";
+            message += lastMove + ". ";
         }
 
         if (gameState == GameState.CONTINUING || gameState == GameState.WHITE_IN_CHECK ||
@@ -167,6 +172,12 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         games.broadcastToAll(gameID, null, new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION,
                 winningTeam.toString() + " wins!"));
     }
+
+    public void errorMessage(String errorMessage, Session session) throws IOException {
+        games.broadcastErrorMsg(session, new ServerMessage(ServerMessage.ServerMessageType.ERROR, errorMessage));
+    }
+
+    // Private Methods
 
     private TeamColor getCurrPlayerColor(String username, int gameID) throws Exception {
         GameData gameData = dataAccess.getGameDataAccess().getGameData(gameID);

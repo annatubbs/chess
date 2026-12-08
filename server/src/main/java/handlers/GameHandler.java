@@ -34,7 +34,7 @@ public class GameHandler {
         CreateGameRequest createGameRequest = new CreateGameRequest(authToken, gameName);
 
         if (createGameRequest.getGameName() == null) {
-            throw new BadRequestException();
+            throw new BadRequestException("Game not found.");
         }
 
         CreateGameResult createGameResult = gameService.createGame(createGameRequest);

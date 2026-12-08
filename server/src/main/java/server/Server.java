@@ -76,7 +76,7 @@ public class Server {
             ctx.json(new Gson().toJson(Map.of("message", e.getMessage())));
         } catch (DataAccessException e) {
             ctx.status(500);
-            ctx.json(new Gson().toJson(Map.of("message", e.getMessage())));
+            ctx.json(new Gson().toJson(Map.of("message", "Data access error.")));
         }
     }
 
@@ -95,7 +95,7 @@ public class Server {
             ctx.json(new Gson().toJson(Map.of("message", e.getMessage())));
         } catch (DataAccessException e) {
             ctx.status(500);
-            ctx.json(new Gson().toJson(Map.of("message", e.getMessage())));
+            ctx.json(new Gson().toJson(Map.of("message", "Data access error.")));
         }
     }
 
@@ -111,7 +111,7 @@ public class Server {
             ctx.json(new Gson().toJson(Map.of("message", e.getMessage())));
         } catch (DataAccessException e) {
             ctx.status(500);
-            ctx.json(new Gson().toJson(Map.of("message", e.getMessage())));
+            ctx.json(new Gson().toJson(Map.of("message", "Data access error.")));
         }
     }
 
@@ -127,7 +127,7 @@ public class Server {
             ctx.json(new Gson().toJson(Map.of("message", e.getMessage())));
         } catch (DataAccessException e) {
             ctx.status(500);
-            ctx.json(new Gson().toJson(Map.of("message", e.getMessage())));
+            ctx.json(new Gson().toJson(Map.of("message", "Data access error.")));
         }
     }
 
@@ -146,7 +146,7 @@ public class Server {
             ctx.json(new Gson().toJson(Map.of("message", e.getMessage())));
         } catch (DataAccessException e) {
             ctx.status(500);
-            ctx.json(new Gson().toJson(Map.of("message", e.getMessage())));
+            ctx.json(new Gson().toJson(Map.of("message", "Data access error.")));
         }
     }
 
@@ -168,7 +168,7 @@ public class Server {
             ctx.json(new Gson().toJson(Map.of("message", e.getMessage())));
         } catch (DataAccessException e) {
             ctx.status(500);
-            ctx.json(new Gson().toJson(Map.of("message", e.getMessage())));
+            ctx.json(new Gson().toJson(Map.of("message", "Data access error.")));
         }
     }
 
@@ -190,7 +190,7 @@ public class Server {
             ctx.json(new Gson().toJson(Map.of("message", e.getMessage())));
         } catch (DataAccessException e) {
             ctx.status(500);
-            ctx.json(new Gson().toJson(Map.of("message", e.getMessage())));
+            ctx.json(new Gson().toJson(Map.of("message", "Data access error.")));
         }
     }
 
@@ -209,7 +209,7 @@ public class Server {
             ctx.json(new Gson().toJson(Map.of("message", e.getMessage())));
         } catch (DataAccessException e) {
             ctx.status(500);
-            ctx.json(new Gson().toJson(Map.of("message", e.getMessage())));
+            ctx.json(new Gson().toJson(Map.of("message", "Data access error.")));
         }
     }
 
@@ -231,7 +231,7 @@ public class Server {
             ctx.json(new Gson().toJson(Map.of("message", e.getMessage())));
         } catch (DataAccessException e) {
             ctx.status(500);
-            ctx.json(new Gson().toJson(Map.of("message", e.getMessage())));
+            ctx.json(new Gson().toJson(Map.of("message", "Data access error.")));
         }
     }
 
@@ -251,7 +251,7 @@ public class Server {
             ctx.json(new Gson().toJson(Map.of("message", e.getMessage())));
         } catch (DataAccessException e) {
             ctx.status(500);
-            ctx.json(new Gson().toJson(Map.of("message", e.getMessage())));
+            ctx.json(new Gson().toJson(Map.of("message", "Data access error.")));
         }
     }
 
@@ -261,7 +261,7 @@ public class Server {
             ctx.status(200);
         } catch (DataAccessException e) {
             ctx.status(500);
-            ctx.json(new Gson().toJson(Map.of("message", e.getMessage())));
+            ctx.json(new Gson().toJson(Map.of("message", "Data access error.")));
         }
     }
 

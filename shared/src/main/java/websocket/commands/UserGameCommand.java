@@ -15,20 +15,20 @@ public class UserGameCommand {
     private final CommandType commandType;
     private final String authToken;
     private final Integer gameID;
-    private final ChessGame.TeamColor playerColor;
-
-    public UserGameCommand(CommandType commandType, String authToken, Integer gameID, ChessGame.TeamColor playerColor) {
-        this.commandType = commandType;
-        this.authToken = authToken;
-        this.gameID = gameID;
-        this.playerColor = playerColor;
-    }
+    private final String message;
 
     public UserGameCommand(CommandType commandType, String authToken, Integer gameID) {
         this.commandType = commandType;
         this.authToken = authToken;
         this.gameID = gameID;
-        this.playerColor = null;
+        this.message = null;
+    }
+
+    public UserGameCommand(CommandType commandType, String message) {
+        this.commandType = commandType;
+        this.authToken = null;
+        this.gameID = null;
+        this.message = message;
     }
 
     public enum CommandType {
@@ -40,6 +40,7 @@ public class UserGameCommand {
         PAUSE,
         LEAVE,
         RESIGN,
+        ERROR
     }
 
     public CommandType getCommandType() {
@@ -54,9 +55,10 @@ public class UserGameCommand {
         return gameID;
     }
 
-    public ChessGame.TeamColor getPlayerColor() {
-        return playerColor;
+    public String getMessage() {
+        return message;
     }
+
 
     @Override
     public boolean equals(Object o) {

@@ -53,15 +53,19 @@ public class ChessClient implements NotificationHandler {
             Scanner scanner = new Scanner(System.in);
             String resultMsg;
             while (!stopProg) {
-                System.out.print(printPrompt());
-                String line = scanner.nextLine();
+                try {
+                    System.out.print(printPrompt());
+                    String line = scanner.nextLine();
 
-                resultMsg = eval(line);
-                System.out.println(resultMsg);
+                    resultMsg = eval(line);
+                    System.out.println(resultMsg);
+                } catch (Exception e) {
+                    ws.error(e.getMessage());
+                }
             }
             System.out.println();
         } catch (Exception e) {
-            System.out.println("Server Error - quitting program..");
+            ws.error("Program error. We apologize for the inconvenience.");
             stopProg = true;
         }
     }
@@ -76,9 +80,12 @@ public class ChessClient implements NotificationHandler {
                     String boardString = getBoardString(serverMessage.getGame(), gameInfo.getPlayerColor());
                     System.out.println("\n" + boardString);
                     break;
+                case ERROR:
+                    System.out.println(" Error: " + serverMessage.getErrorMessage());
             }
         } catch (Exception e) {
-            System.out.println("Error printing chessboard");
+            System.out.println("Program error. We apologize for the inconvenience.");
+            stopProg = true;
         }
         System.out.print(printPrompt());
     }
@@ -116,14 +123,10 @@ public class ChessClient implements NotificationHandler {
             return "Incorrect format\n " + InputStrsMap.userCommandMap.get("register");
         }
 
-        try {
-            Map<String, String> result = server.register(params);
-            clientInfo = new ClientInfo(result.get("username"), result.get("authToken"), ClientState.LOGGED_IN);
+        Map<String, String> result = server.register(params);
+        clientInfo = new ClientInfo(result.get("username"), result.get("authToken"), ClientState.LOGGED_IN);
 
-            return "Welcome " + clientInfo.getUsername() + "!";
-        } catch (ResponseException e) {
-            return e.getMessage();
-        }
+        return "Welcome " + clientInfo.getUsername() + "!";
     }
 
     private String login(String[] params) throws Exception {
@@ -135,14 +138,9 @@ public class ChessClient implements NotificationHandler {
             return "Incorrect format\n " + InputStrsMap.userCommandMap.get("login");
         }
 
-        try {
-            Map<String, String> result = server.login(params);
-            clientInfo = new ClientInfo(result.get("username"), result.get("authToken"), ClientState.LOGGED_IN);
-            return "Welcome " + clientInfo.getUsername() + "!";
-
-        } catch (ResponseException e) {
-            return e.getMessage();
-        }
+        Map<String, String> result = server.login(params);
+        clientInfo = new ClientInfo(result.get("username"), result.get("authToken"), ClientState.LOGGED_IN);
+        return "Welcome " + clientInfo.getUsername() + "!";
     }
 
     private String logout() throws Exception {
@@ -150,13 +148,9 @@ public class ChessClient implements NotificationHandler {
             return "Not logged in.";
         }
 
-        try {
-            Map<String, String> result = server.logout(clientInfo.getAuthToken());
-            clientInfo = new ClientInfo();
-            return "Logged out " + result.get("username") + ".";
-        } catch (ResponseException e) {
-            return e.getMessage();
-        }
+        Map<String, String> result = server.logout(clientInfo.getAuthToken());
+        clientInfo = new ClientInfo();
+        return "Logged out " + result.get("username") + ".";
     }
 
     private String create(String[] params) throws Exception {
@@ -170,13 +164,8 @@ public class ChessClient implements NotificationHandler {
             return "Incorrect format \n " + InputStrsMap.userCommandMap.get("create");
         }
 
-        try {
-            Map<String, String> result = server.create(clientInfo.getAuthToken(), params);
-            return "Created " + formatGameDataStr(params[0], "", "", "");
-        } catch (ResponseException e) {
-            return e.getMessage();
-        }
-
+        Map<String, String> result = server.create(clientInfo.getAuthToken(), params);
+        return "Created " + formatGameDataStr(params[0], "", "", "");
     }
 
     private String list() throws Exception {
@@ -184,12 +173,8 @@ public class ChessClient implements NotificationHandler {
             return "Please log in to view games.";
         }
 
-        try {
-            ArrayList<Map<String, Object>> gameList = server.list(clientInfo.getAuthToken());
-            return "Games:\n" + gameListToString(gameList);
-        } catch (ResponseException e) {
-            return e.getMessage();
-        }
+        ArrayList<Map<String, Object>> gameList = server.list(clientInfo.getAuthToken());
+        return "Games:\n" + gameListToString(gameList);
     }
 
     private String play(String[] params) throws Exception {
@@ -199,38 +184,34 @@ public class ChessClient implements NotificationHandler {
         if (params.length != 2) {
             return "Incorrect format \n " + InputStrsMap.userCommandMap.get("play");
         }
-        try {
-            TeamColor playerColor = TeamColor.fromString(params[0]);
-            String gameIndex = params[1]; // use index to get game's data
-            Map<String, Object> gameDataMap = server.getGameDataByIndex(clientInfo.getAuthToken(), gameIndex);
 
-            if (gameDataMap.get("winner") != null) {
-                return "This game is already over.";
-            }
+        TeamColor playerColor = TeamColor.fromString(params[0]);
+        String gameIndex = params[1]; // use index to get game's data
+        Map<String, Object> gameDataMap = server.getGameDataByIndex(clientInfo.getAuthToken(), gameIndex);
 
-            if (!alreadyIsPlayer(gameDataMap, playerColor)) {
-                String gameID = gameDataMap.get("gameID").toString();
-                params[1] = gameID;
-                Map<String, Object> result = server.play(clientInfo.getAuthToken(), params);
-
-                gameDataMap = server.getGameDataByIndex(clientInfo.getAuthToken(), gameIndex); // get most recent game data
-            }
-            clientInfo.setState(ClientState.PLAYING);
-            gameInfo = new ClientGameInfo(((Double) gameDataMap.get("gameID")).intValue(),
-                    gameDataMap.get("gameName").toString(), ClientGameInfo.Role.PLAYER,
-                    TeamColor.fromString(params[0]));
-
-            // websocket
-            ws.joinGame(clientInfo.getAuthToken(), ((Double) gameDataMap.get("gameID")).intValue());
-
-            String msg = "Playing " + formatGameDataStr(gameDataMap.get("gameName").toString(),
-                    switchNullToEmptyObj(gameDataMap.get("whiteUsername")),
-                    switchNullToEmptyObj(gameDataMap.get("blackUsername")), "");
-            return msg.replaceFirst("\\R$", "") + "\n";
-
-        } catch (Exception e) {
-            return e.getMessage(); // **** Can't give cs jargon!!
+        if (gameDataMap.get("winner") != null) {
+            return "This game is already over.";
         }
+
+        if (!alreadyIsPlayer(gameDataMap, playerColor)) {
+            String gameID = gameDataMap.get("gameID").toString();
+            params[1] = gameID;
+            Map<String, Object> result = server.play(clientInfo.getAuthToken(), params);
+
+            gameDataMap = server.getGameDataByIndex(clientInfo.getAuthToken(), gameIndex); // get most recent game data
+        }
+        clientInfo.setState(ClientState.PLAYING);
+        gameInfo = new ClientGameInfo(((Double) gameDataMap.get("gameID")).intValue(),
+                gameDataMap.get("gameName").toString(), ClientGameInfo.Role.PLAYER,
+                TeamColor.fromString(params[0]));
+
+        // websocket
+        ws.joinGame(clientInfo.getAuthToken(), ((Double) gameDataMap.get("gameID")).intValue());
+
+        String msg = "Playing " + formatGameDataStr(gameDataMap.get("gameName").toString(),
+                switchNullToEmptyObj(gameDataMap.get("whiteUsername")),
+                switchNullToEmptyObj(gameDataMap.get("blackUsername")), "");
+        return msg.replaceFirst("\\R$", "") + "\n";
     }
 
     private String observe(String[] params) {
@@ -243,22 +224,17 @@ public class ChessClient implements NotificationHandler {
         if (params.length != 1) {
             return "Incorrect format \n " + InputStrsMap.userCommandMap.get("observe");
         }
-        try {
-            String gameIndex = params[0]; // use index to get game's data
-            Map<String, Object> gameDataMap = server.getGameDataByIndex(clientInfo.getAuthToken(), gameIndex);
-            int gameID = (int) Double.parseDouble(gameDataMap.get("gameID").toString());
-            String gameName = gameDataMap.get("gameName").toString();
 
-            clientInfo.setState(ClientState.OBSERVING);
-            gameInfo = new ClientGameInfo(gameID, gameName, ClientGameInfo.Role.OBSERVER);
+        String gameIndex = params[0]; // use index to get game's data
+        Map<String, Object> gameDataMap = server.getGameDataByIndex(clientInfo.getAuthToken(), gameIndex);
+        int gameID = (int) Double.parseDouble(gameDataMap.get("gameID").toString());
+        String gameName = gameDataMap.get("gameName").toString();
 
-            // websocket
-            ws.joinGame(clientInfo.getAuthToken(), ((Double) gameDataMap.get("gameID")).intValue());
+        clientInfo.setState(ClientState.OBSERVING);
+        gameInfo = new ClientGameInfo(gameID, gameName, ClientGameInfo.Role.OBSERVER);
 
-            return "";
-        } catch (Exception e) {
-            return e.getMessage();
-        }
+        ws.joinGame(clientInfo.getAuthToken(), ((Double) gameDataMap.get("gameID")).intValue());
+        return "";
     }
 
 
@@ -309,7 +285,7 @@ public class ChessClient implements NotificationHandler {
         }
 
         ws.madeMove(clientInfo.getAuthToken(), gameInfo.getGameID());
-        switch (gameState) { // combine statements
+        switch (gameState) {
             case WHITE_IN_CHECK:
             case BLACK_IN_CHECK:
                 ws.inCheck(clientInfo.getAuthToken(), gameInfo.getGameID());
@@ -354,7 +330,7 @@ public class ChessClient implements NotificationHandler {
         return "Pausing game...";
     }
 
-    public String leaveGame() {
+    public String leaveGame() throws Exception {
         if (clientInfo.getState() == ClientState.LOGGED_OUT) {
             return "Not logged in.";
         } else if (clientInfo.getState() == ClientState.LOGGED_IN) {
@@ -365,24 +341,20 @@ public class ChessClient implements NotificationHandler {
             return "Did not leave the game.";
         }
 
-        try {
-            if (clientInfo.getState() == ClientState.PLAYING) {
-                int gameID = gameInfo.getGameID();
-                Map<String, Object> result = server.leave(clientInfo.getAuthToken(),
-                        new String[]{gameInfo.getPlayerColor().toString(), String.valueOf(gameID)});
-            }
-            ws.leave(clientInfo.getAuthToken(), gameInfo.getGameID());
-            String resultMsg = "Left game " + gameInfo.getGameName();
-            clientInfo.setState(ClientState.LOGGED_IN);
-            gameInfo = new ClientGameInfo();
-
-            return resultMsg;
-        } catch (Exception e) {
-            return e.getMessage();
+        if (clientInfo.getState() == ClientState.PLAYING) {
+            int gameID = gameInfo.getGameID();
+            Map<String, Object> result = server.leave(clientInfo.getAuthToken(),
+                    new String[]{gameInfo.getPlayerColor().toString(), String.valueOf(gameID)});
         }
+        ws.leave(clientInfo.getAuthToken(), gameInfo.getGameID());
+        String resultMsg = "Left game " + gameInfo.getGameName();
+        clientInfo.setState(ClientState.LOGGED_IN);
+        gameInfo = new ClientGameInfo();
+
+        return resultMsg;
     }
 
-    public String resign() {
+    public String resign() throws Exception {
         if (clientInfo.getState() == ClientState.LOGGED_OUT) {
             return "Not logged in.";
         } else if (clientInfo.getState() != ClientState.PLAYING) {
@@ -393,20 +365,16 @@ public class ChessClient implements NotificationHandler {
             return "Did not resign.";
         }
 
-        try {
-            server.resign(clientInfo.getAuthToken(), gameInfo.getGameID(), gameInfo.getPlayerColor());
-            String msg = "Resigned from game " + gameInfo.getGameName();
+        server.resign(clientInfo.getAuthToken(), gameInfo.getGameID(), gameInfo.getPlayerColor());
+        String msg = "Resigned from game " + gameInfo.getGameName();
 
-            // websocket
-            ws.resign(clientInfo.getAuthToken(), gameInfo.getGameID());
+        // websocket
+        ws.resign(clientInfo.getAuthToken(), gameInfo.getGameID());
 
-            clientInfo.setState(ClientState.LOGGED_IN);
-            gameInfo = new ClientGameInfo();
+        clientInfo.setState(ClientState.LOGGED_IN);
+        gameInfo = new ClientGameInfo();
 
-            return msg;
-        } catch (Exception e) {
-            return e.getMessage();
-        }
+        return msg;
     }
 
     private String quit() {

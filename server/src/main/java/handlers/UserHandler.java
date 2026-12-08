@@ -31,7 +31,7 @@ public class UserHandler {
         LoginRequest loginRequest = new Gson().fromJson(json, LoginRequest.class);
 
         if (loginRequest.getUsername() == null || loginRequest.getPassword() == null) {
-            throw new BadRequestException();
+            throw new BadRequestException("Missing username and/or password.");
         }
 
         LoginResult loginResult = userService.login(loginRequest);

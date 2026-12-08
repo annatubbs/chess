@@ -55,4 +55,10 @@ public class ConnectionManager {
             }
         }
     }
+
+    public void broadcastErrorMsg(Session session, ServerMessage serverMessage) throws IOException {
+        if (session.isOpen()) {
+            session.getRemote().sendString(serverMessage.toString());
+        }
+    }
 }

@@ -72,7 +72,7 @@ public class GameService {
         ChessGame.TeamColor playerColor = playerGameRequest.getPlayerColor();
 
         if (gameData.isTaken(playerColor)) {
-            throw new AlreadyTakenException();
+            throw new AlreadyTakenException("Color already taken.");
         }
         String username = authData.getUsername();
         gameData.fillTeamColor(playerColor, username);
@@ -110,7 +110,7 @@ public class GameService {
         int gameID = playerGameRequest.getGameID();
         GameData gameData = gameDataAccess.getGameData(gameID);
         if (gameData == null) {
-            throw new BadRequestException();
+            throw new BadRequestException("Game not found.");
         }
 
         // check if color available
@@ -134,13 +134,13 @@ public class GameService {
         int gameID = endGameRequest.getGameID();
         GameData gameData = gameDataAccess.getGameData(gameID);
         if (gameData == null) {
-            throw new BadRequestException();
+            throw new BadRequestException("Game not found.");
         }
 
         try {
             gameData.setGameWinner(endGameRequest.getWinningTeam());
         } catch (Exception e) {
-            throw new BadRequestException(e);
+            throw new RuntimeException("Unrecognised winner type.");
         }
         gameDataAccess.updateGame(gameData);
     }

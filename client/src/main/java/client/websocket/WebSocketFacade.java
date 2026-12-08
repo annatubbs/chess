@@ -72,11 +72,15 @@ public class WebSocketFacade extends Endpoint {
         sendCommand(new UserGameCommand(UserGameCommand.CommandType.RESIGN, authToken, gameID));
     }
 
+    public void error(String errorMessage) {
+        sendCommand(new UserGameCommand(UserGameCommand.CommandType.ERROR, errorMessage));
+    }
+
     private void sendCommand(UserGameCommand command) {
         try {
             this.session.getBasicRemote().sendText(new Gson().toJson(command)); // >WebSocketHandler.handleMessage()
         } catch (Exception e) {
-            sendCommand(new ServerMessage(ServerMessage.ERROR));
+            throw new ResponseException("WebSocket notification failed. " + e.getMessage(), 500);
         }
     }
 }

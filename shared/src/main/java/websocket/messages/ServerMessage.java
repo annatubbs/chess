@@ -15,6 +15,7 @@ public class ServerMessage {
     ServerMessageType serverMessageType;
     String message;
     ChessGame game;
+    String errorMessage;
 
     public enum ServerMessageType {
         LOAD_GAME,
@@ -24,20 +25,22 @@ public class ServerMessage {
 
     public ServerMessage(ServerMessageType serverMessageType, String message) {
         this.serverMessageType = serverMessageType;
-        this.message = message;
         this.game = null;
+
+        if (serverMessageType == ServerMessageType.ERROR) {
+            this.message = null;
+            this.errorMessage = message;
+        } else {
+            this.message = message;
+            this.errorMessage = null;
+        }
     }
 
     public ServerMessage(ServerMessageType serverMessageType, ChessGame game) {
         this.serverMessageType = serverMessageType;
         this.message = null;
         this.game = game;
-    }
-
-    public ServerMessage(ServerMessageType serverMessageType, String message, ChessGame game) {
-        this.serverMessageType = serverMessageType;
-        this.message = message;
-        this.game = game;
+        this.errorMessage = null;
     }
 
     public ServerMessageType getServerMessageType() {
@@ -50,6 +53,10 @@ public class ServerMessage {
             return "";
         }
         return msg;
+    }
+
+    public String getErrorMessage() {
+        return this.errorMessage;
     }
 
     public ChessGame getGame() {

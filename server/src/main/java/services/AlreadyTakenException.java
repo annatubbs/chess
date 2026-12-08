@@ -1,7 +1,7 @@
 package services;
 
 public class AlreadyTakenException extends RuntimeException {
-    public AlreadyTakenException() {
-        super("Error: already taken");
+    public AlreadyTakenException(String message) {
+        super(message);
     }
 }
