@@ -71,8 +71,10 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
                     remove(command.getAuthToken(), command.getGameID());
                     break;
                 case LEAVE:
-                    messageAllClients(command.getAuthToken(), command.getGameID(), " left the game.");
+                    messageOtherClients(command.getAuthToken(), command.getGameID(), " left the game.",
+                            ctx.session);
                     remove(command.getAuthToken(), command.getGameID());
+                    leave(command.getAuthToken(), command.getGameID());
                     break;
                 case RESIGN:
                     resign(command.getAuthToken(), command.getGameID(), ctx.session);
@@ -191,9 +193,11 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         if (playerColor == null) {
             games.broadcastErrorMsg(session, new ServerMessage(ServerMessage.ServerMessageType.ERROR,
                     "Observers cannot resign."));
+            return;
         } else if (gameData.getWinner() != null) {
             games.broadcastErrorMsg(session, new ServerMessage(ServerMessage.ServerMessageType.ERROR,
                     "Game is over."));
+            return;
         }
 
         service.getGameService().leaveGame(new PlayerGameRequest(authToken,
@@ -204,6 +208,17 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         service.getGameService().endGame(new EndGameRequest(authToken,
                 new EndGameRequest.EndGameHelperInfo(gameID, playerColor.opposite().toString())));
     }
+
+    private void leave(String authToken, int gameID) throws Exception {
+        GameData gameData = dataAccess.getGameDataAccess().getGameData(gameID);
+        String username = dataAccess.getAuthDataAccess().getAuth(authToken).getUsername();
+        TeamColor playerColor = getCurrPlayerColor(username, gameID);
+
+        service.getGameService().leaveGame(new PlayerGameRequest(authToken,
+                new PlayerGameRequest.PlayerGameHelperInfo(playerColor.toString(), gameID)));
+    }
+    
+    /// /////
 
     public void attacked(String authToken, int gameID, String action)
             throws Exception {
