@@ -60,7 +60,7 @@ public class ChessGameTests extends EqualsTestingUtility<ChessGame> {
                     """));
             differentGames.add(game4);
 
-        } catch (InvalidMoveException e) {
+        } catch (Exception e) {
             throw new RuntimeException("All moves in ChessGameTests are valid and should be allowed.", e);
         }
 
