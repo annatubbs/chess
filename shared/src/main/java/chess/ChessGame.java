@@ -146,7 +146,7 @@ public class ChessGame implements Serializable {
         return validMoves;
     }
 
-    private boolean isValidPieceMove(ChessMove move) throws InvalidMoveException {
+    public boolean isValidPieceMove(ChessMove move) throws InvalidMoveException {
         // check if move valid for piece
         Collection<ChessMove> pieceMoves = validMoves(move.getStartPosition());
 
@@ -169,17 +169,17 @@ public class ChessGame implements Serializable {
 
         // check if there is a piece at start position
         if (currPiece == null) {
-            throw new InvalidMoveException("ChessBoard, validMove(): no piece here " + move);
+            throw new InvalidMoveException("Invalid move.");
         }
         // check if this team's turn
         if (teamTurn != currPiece.getTeamColor()) {
-            throw new InvalidMoveException("ChessGame, makeMove(): not team's turn " + move);
+            throw new InvalidMoveException("Invalid move." + move);
         }
         if (!this.isValidPieceMove(move)) {
-            throw new InvalidMoveException("ChessGame, makeMove(): invalid piece move" + move);
+            throw new InvalidMoveException("Invalid move." + move);
         }
 
-        board = board.movePiece(move); // throws InvalidMoveException
+        board = board.movePiece(move);
         setGameState();
         moveHistory.add(move);
         teamTurn = teamTurn.opposite();
@@ -262,7 +262,7 @@ public class ChessGame implements Serializable {
         return true; // if no valid moves, is stalemate
     }
 
-    private void setGameState() {
+    public void setGameState() {
         // boards in checkmate will also register as in check, so put that case first
         if (isInStalemate(TeamColor.WHITE) || isInStalemate(TeamColor.BLACK)) {
             gameState = GameState.STALEMATE;

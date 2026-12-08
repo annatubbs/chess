@@ -33,7 +33,7 @@ public class Server {
             Handler handler = new Handler(service);
             userHandler = handler.getUserHandler();
             gameHandler = handler.getGameHandler();
-            webSocketHandler = new WebSocketHandler(dataAccess);
+            webSocketHandler = new WebSocketHandler(dataAccess, service);
 
             javalin = Javalin.create(config -> config.staticFiles.add("web"));
 

@@ -87,6 +87,9 @@ public class ServerFacade {
         if (game.getTeamTurn() != playerColor) {
             return WRONG_TURN;
         }
+        if (piece == null) {
+            return INVALID;
+        }
         if (piece.getTeamColor() != playerColor) {
             return WRONG_TEAM;
         }

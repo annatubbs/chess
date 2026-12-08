@@ -265,15 +265,20 @@ public class ChessClient implements NotificationHandler {
         switch (server.checkMove(clientInfo.getAuthToken(), String.valueOf(gameInfo.getGameID()),
                 gameInfo.getPlayerColor(), indexes)) {
             case GAME_OVER:
-                return "This game is already over.";
+                ws.error("This game is already over.");
+                return "";
             case WRONG_TURN:
-                return "It's not your turn.";
+                ws.error("It's not your turn.");
+                return "";
             case WRONG_TEAM:
-                return "Please move one of your team's pieces.";
+                ws.error("Please move one of your team's pieces.");
+                return "";
             case OWN_TEAM_IN_CHECK:
-                return "Invalid move: you are in check.";
+                ws.error("Invalid move: you are in check.");
+                return "";
             case INVALID:
-                return "Invalid move.";
+                ws.error("Invalid move.");
+                return "";
             case VALID_PROMOTION:
                 PieceType promotionPiece = getPromotionPiece();
                 gameState = server.makePromotionMove(clientInfo.getAuthToken(), String.valueOf(gameInfo.getGameID()),
@@ -282,6 +287,7 @@ public class ChessClient implements NotificationHandler {
             case VALID:
                 gameState = server.makeNormalMove(clientInfo.getAuthToken(), String.valueOf(gameInfo.getGameID()),
                         gameInfo.getPlayerColor(), indexes);
+                break;
         }
 
         ws.madeMove(clientInfo.getAuthToken(), gameInfo.getGameID());

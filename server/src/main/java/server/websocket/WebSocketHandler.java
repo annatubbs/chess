@@ -14,6 +14,11 @@ import io.javalin.websocket.WsCloseContext;
 import io.javalin.websocket.WsMessageHandler;
 import io.javalin.websocket.WsMessageContext;
 import org.eclipse.jetty.websocket.api.Session;
+import requestandresultobjects.EndGameRequest;
+import requestandresultobjects.MakeMoveRequest;
+import requestandresultobjects.PlayerGameRequest;
+import server.Server;
+import services.Service;
 import websocket.commands.UserGameCommand;
 import websocket.messages.ServerMessage;
 import chess.ChessGame.TeamColor;
@@ -25,9 +30,11 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
 
     private final ConnectionManager games = new ConnectionManager();
     private DataAccess dataAccess;
+    private Service service;
 
-    public WebSocketHandler(DataAccess dataAccess) {
+    public WebSocketHandler(DataAccess dataAccess, Service service) {
         this.dataAccess = dataAccess;
+        this.service = service;
     }
 
     @Override
@@ -45,18 +52,18 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
                     joinGame(command.getAuthToken(), command.getGameID(), ctx.session);
                     break;
                 case MAKE_MOVE:
-                    makeMove(command.getAuthToken(), command.getGameID(), ctx.session);
+                    makeMove(command.getAuthToken(), command.getGameID(), command.getMove(), ctx.session);
                     break;
                 case CHECK:
                     attacked(command.getAuthToken(), command.getGameID(), " in check.");
                     break;
                 case CHECKMATE:
-                    attacked(command.getAuthToken(), command.getGameID(), " in checkmate.");
-//                    endGame(command.getAuthToken(), command.getGameID(), losingTeam);
+                    attacked(command.getAuthToken(), command.getGameID(), " in checkmate. Game over.");
+//                    endGame(command.getAuthToken(), command.getGameID());
                     break;
                 case STALEMATE:
-//                    messageAllClients(command.getAuthToken(), command.getGameID(),
-//                            " in stalemate. Draw game.");
+                    messageAllClients(command.getAuthToken(), command.getGameID(),
+                            " in stalemate. Draw game.");
                     break;
                 case PAUSE:
                     messageOtherClients(command.getAuthToken(), command.getGameID(), " left gameplay for now.",
@@ -68,16 +75,17 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
                     remove(command.getAuthToken(), command.getGameID());
                     break;
                 case RESIGN:
-                    messageAllClients(command.getAuthToken(), command.getGameID(), " resigned.");
-                    endGame(command.getAuthToken(), command.getGameID());
+                    resign(command.getAuthToken(), command.getGameID(), ctx.session);
+//                    messageAllClients(command.getAuthToken(), command.getGameID(), " resigned. Draw game.");
+//                    endGame(command.getAuthToken(), command.getGameID());
                     break;
                 case ERROR:
                     errorMessage(command.getMessage(), ctx.session);
                     break;
             }
         } catch (Exception e) {
-            games.broadcastErrorMsg(ctx.session,
-                    new ServerMessage(ServerMessage.ServerMessageType.ERROR, e.getMessage()));
+            games.broadcastErrorMsg(ctx.session, new ServerMessage(ServerMessage.ServerMessageType.ERROR,
+                    "Error: Server error."));
         }
     }
 
@@ -106,13 +114,57 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         games.broadcastToOne(gameID, session, new ServerMessage(ServerMessage.ServerMessageType.LOAD_GAME, game));
     }
 
-    private void makeMove(String authToken, int gameID, Session session)
+    private void makeMove(String authToken, int gameID, ChessMove move, Session session)
             throws Exception {
         String username = dataAccess.getAuthDataAccess().getAuth(authToken).getUsername();
+        TeamColor playerColor = getCurrPlayerColor(username, gameID);
         ChessGame game = dataAccess.getGameDataAccess().getGame(gameID);
-        GameState gameState = game.getGameState();
-        ChessMove lastMove = game.getLastMove();
+        GameData gameData = dataAccess.getGameDataAccess().getGameData(gameID);
 
+        // for the autograder vv //////////////////////////////////////////////////////////////////////////////////////
+        if (move != null && !game.isValidPieceMove(move)) {
+            games.broadcastErrorMsg(session, new ServerMessage(ServerMessage.ServerMessageType.ERROR,
+                    "Invalid move."));
+            return;
+        } else if (playerColor == null) {
+            games.broadcastErrorMsg(session, new ServerMessage(ServerMessage.ServerMessageType.ERROR,
+                    "Observers cannot make moves."));
+            return;
+        } else if (playerColor != game.getTeamTurn()) {
+            games.broadcastErrorMsg(session, new ServerMessage(ServerMessage.ServerMessageType.ERROR,
+                    "It is not your turn."));
+            return;
+        } else if (move != null && playerColor != game.getBoard().getPiece(move.getStartPosition()).getTeamColor()) {
+            games.broadcastErrorMsg(session, new ServerMessage(ServerMessage.ServerMessageType.ERROR,
+                    "Please move your team's piece."));
+            return;
+        } else if (game.isInCheckmate(TeamColor.WHITE) || game.isInCheckmate(TeamColor.BLACK) ||
+                game.isInStalemate(TeamColor.WHITE) || game.isInStalemate((TeamColor.BLACK)) ||
+                gameData.getWinner() != null) {
+            games.broadcastErrorMsg(session, new ServerMessage(ServerMessage.ServerMessageType.ERROR,
+                    "Game is over."));
+            return;
+        }
+
+        GameState gameState = game.getGameState();
+        if (move != null) {
+            game = service.getGameService().makeMove(new MakeMoveRequest(authToken,
+                    new MakeMoveRequest.MakeMoveHelperInfo(gameID, move)));
+
+            game.setGameState();
+            gameState = game.getGameState();
+            if (gameState == GameState.WHITE_IN_CHECK || gameState == GameState.BLACK_IN_CHECK) {
+                attacked(authToken, gameID, " is in check.");
+            } else if (gameState == GameState.WHITE_IN_CHECKMATE || gameState == GameState.BLACK_IN_CHECKMATE) {
+                attacked(authToken, gameID, " is in checkmate. Game over.");
+            } else if (gameState == GameState.STALEMATE) {
+                endGame(authToken, gameID);
+            }
+        }
+
+        // for the autograder ^^ //////////////////////////////////////////////////////////////////////////////////////
+
+        ChessMove lastMove = game.getLastMove();
         String message = username + " moved: ";
         if (lastMove == null) {
             throw new RuntimeException("Error: game move history empty when move was just made");
@@ -128,6 +180,29 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
                 message));
         games.broadcastToAll(gameID, null, new ServerMessage(ServerMessage.ServerMessageType.LOAD_GAME,
                 game));
+    }
+
+    // autogader functon:
+    private void resign(String authToken, int gameID, Session session) throws Exception {
+        GameData gameData = dataAccess.getGameDataAccess().getGameData(gameID);
+        String username = dataAccess.getAuthDataAccess().getAuth(authToken).getUsername();
+        TeamColor playerColor = getCurrPlayerColor(username, gameID);
+
+        if (playerColor == null) {
+            games.broadcastErrorMsg(session, new ServerMessage(ServerMessage.ServerMessageType.ERROR,
+                    "Observers cannot resign."));
+        } else if (gameData.getWinner() != null) {
+            games.broadcastErrorMsg(session, new ServerMessage(ServerMessage.ServerMessageType.ERROR,
+                    "Game is over."));
+        }
+
+        service.getGameService().leaveGame(new PlayerGameRequest(authToken,
+                new PlayerGameRequest.PlayerGameHelperInfo(playerColor.toString(), gameID)));
+
+        messageAllClients(authToken, gameID, " resigned. Draw game.");
+
+        service.getGameService().endGame(new EndGameRequest(authToken,
+                new EndGameRequest.EndGameHelperInfo(gameID, playerColor.opposite().toString())));
     }
 
     public void attacked(String authToken, int gameID, String action)
