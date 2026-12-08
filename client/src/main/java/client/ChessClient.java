@@ -81,7 +81,7 @@ public class ChessClient implements NotificationHandler {
                     System.out.println("\n" + boardString);
                     break;
                 case ERROR:
-                    System.out.println(" Error: " + serverMessage.getErrorMessage());
+                    System.out.println(" " + serverMessage.getErrorMessage());
             }
         } catch (Exception e) {
             System.out.println("Program error. We apologize for the inconvenience.");

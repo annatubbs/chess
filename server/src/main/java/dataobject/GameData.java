@@ -54,19 +54,11 @@ public class GameData {
     }
 
     public String getBlackUsername() {
-        if (blackUsername == null) {
-            return "";
-        } else {
-            return blackUsername;
-        }
+        return blackUsername;
     }
 
     public String getWhiteUsername() {
-        if (whiteUsername == null) {
-            return "";
-        } else {
-            return whiteUsername;
-        }
+        return whiteUsername;
     }
 
     public String getGameName() {
@@ -102,9 +94,9 @@ public class GameData {
 
     public boolean isTaken(ChessGame.TeamColor color) {
         if (color == ChessGame.TeamColor.BLACK) {
-            return !blackUsername.isEmpty();
+            return blackUsername != null;
         } else { // wants white team
-            return !whiteUsername.isEmpty();
+            return whiteUsername != null;
         }
     }
 
