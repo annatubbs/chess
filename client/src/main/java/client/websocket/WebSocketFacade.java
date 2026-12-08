@@ -76,7 +76,7 @@ public class WebSocketFacade extends Endpoint {
         try {
             this.session.getBasicRemote().sendText(new Gson().toJson(command)); // >WebSocketHandler.handleMessage()
         } catch (Exception e) {
-            throw new ResponseException(e.getMessage(), 500);
+            sendCommand(new ServerMessage(ServerMessage.ERROR));
         }
     }
 }

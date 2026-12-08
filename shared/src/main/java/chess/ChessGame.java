@@ -164,7 +164,7 @@ public class ChessGame implements Serializable {
      * @param move chess move to perform
      * @throws InvalidMoveException if move is invalid
      */
-    public void makeMove(ChessMove move) throws Exception {
+    public void makeMove(ChessMove move) throws InvalidMoveException {
         ChessPiece currPiece = board.getPiece(move.getStartPosition());
 
         // check if there is a piece at start position
@@ -262,7 +262,7 @@ public class ChessGame implements Serializable {
         return true; // if no valid moves, is stalemate
     }
 
-    private void setGameState() throws Exception {
+    private void setGameState() {
         // boards in checkmate will also register as in check, so put that case first
         if (isInStalemate(TeamColor.WHITE) || isInStalemate(TeamColor.BLACK)) {
             gameState = GameState.STALEMATE;

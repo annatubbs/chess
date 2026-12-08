@@ -61,7 +61,7 @@ public class ChessBoard implements Serializable {
         board[position.getRow() - 1][position.getColumn() - 1] = null;
     }
 
-    public ChessBoard movePiece(ChessMove move) throws InvalidMoveException {
+    public ChessBoard movePiece(ChessMove move) {
         ChessBoard updateBoard = this.deepCopy();
 
         ChessPosition startPosition = move.getStartPosition();
