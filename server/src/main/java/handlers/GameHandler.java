@@ -1,5 +1,6 @@
 package handlers;
 
+import chess.GameState;
 import requestandresultobjects.*;
 import chess.ChessGame;
 import com.google.gson.Gson;

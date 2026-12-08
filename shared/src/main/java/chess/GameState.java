@@ -1,4 +1,4 @@
-package client.clientprograminfo;
+package chess;
 
 public enum GameState {
     CONTINUING,

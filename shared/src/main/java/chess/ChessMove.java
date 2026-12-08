@@ -1,5 +1,6 @@
 package chess;
 
+import java.io.Serializable;
 import java.util.Objects;
 
 /**
@@ -8,7 +9,7 @@ import java.util.Objects;
  * Note: You can add to this class, but you may not alter
  * signature of the existing methods.
  */
-public class ChessMove {
+public class ChessMove implements Serializable {
     private final ChessPosition startPosition;
     private final ChessPosition endPosition;
     private final ChessPiece.PieceType promotionPiece;
@@ -76,13 +77,10 @@ public class ChessMove {
 
     @Override
     public String toString() {
-        String str = "Move: " + startPosition.toString() + "->" + endPosition.toString() + " ";
+        String str = startPosition.toString() + " to " + endPosition.toString();
         if (promotionPiece != null) {
             str += "Promoted to " + promotionPiece;
         }
-        if (putsOtherTeamInCheck) {
-            return str + ", Check";
-        }
-        return str + ", no Check";
+        return str;
     }
 }

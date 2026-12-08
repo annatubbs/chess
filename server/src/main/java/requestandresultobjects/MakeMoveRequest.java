@@ -1,16 +1,17 @@
 package requestandresultobjects;
 
 import chess.ChessBoard;
+import chess.ChessMove;
 
 public class MakeMoveRequest {
     private final String authToken;
     private final int gameID;
-    private final ChessBoard chessBoard;
+    private final ChessMove move;
 
     public MakeMoveRequest(String authToken, MakeMoveHelperInfo helperInfo) {
         this.authToken = authToken;
         this.gameID = helperInfo.gameID;
-        this.chessBoard = helperInfo.chessBoard;
+        this.move = helperInfo.move;
     }
 
     public String getAuthToken() {
@@ -21,17 +22,17 @@ public class MakeMoveRequest {
         return gameID;
     }
 
-    public ChessBoard getChessBoard() {
-        return chessBoard;
+    public ChessMove getMove() {
+        return move;
     }
 
     public static class MakeMoveHelperInfo {
         private final int gameID;
-        private final ChessBoard chessBoard;
+        private final ChessMove move;
 
-        public MakeMoveHelperInfo(int gameID, ChessBoard chessBoard) {
+        public MakeMoveHelperInfo(int gameID, ChessMove move) {
             this.gameID = gameID;
-            this.chessBoard = chessBoard;
+            this.move = move;
         }
     }
 }

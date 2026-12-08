@@ -1,7 +1,5 @@
 package chess;
 
-import services.BadRequestException;
-
 import java.io.*;
 import java.util.*;
 
@@ -14,25 +12,24 @@ import java.util.*;
 public class ChessGame implements Serializable {
     private TeamColor teamTurn;
     private ChessBoard board;
-    private ArrayList<ChessBoard> boardHistory;
+    private GameState gameState;
+    private ArrayList<ChessMove> moveHistory;
 
     public ChessGame() {
         teamTurn = TeamColor.WHITE;
-
         board = new ChessBoard();
         board.resetBoard();
-
-        boardHistory = new ArrayList<>();
-        boardHistory.add(board.deepCopy());
+        gameState = GameState.CONTINUING;
+        moveHistory = new ArrayList<>();
+        moveHistory.add(new ChessMove(new ChessPosition(0, 0), new ChessPosition(0, 0),
+                null));
     }
 
-    public ChessGame(ChessBoard board) {
-        teamTurn = TeamColor.WHITE;
-
+    public ChessGame(ChessBoard board) throws Exception {
+        this.teamTurn = TeamColor.WHITE;
         this.board = board;
-
-        boardHistory = new ArrayList<>();
-        boardHistory.add(board.deepCopy());
+        setGameState();
+        this.moveHistory = new ArrayList<>();
     }
 
     public ChessGame(byte[] byteArray) throws Exception {
@@ -41,7 +38,8 @@ public class ChessGame implements Serializable {
 
             this.teamTurn = restoredGame.teamTurn;
             this.board = restoredGame.board;
-            this.boardHistory = restoredGame.boardHistory;
+            this.gameState = restoredGame.gameState;
+            this.moveHistory = restoredGame.moveHistory;
         }
     }
 
@@ -50,6 +48,18 @@ public class ChessGame implements Serializable {
      */
     public TeamColor getTeamTurn() {
         return teamTurn;
+    }
+
+    public GameState getGameState() {
+        return gameState;
+    }
+
+    public ChessMove getLastMove() {
+        if (!moveHistory.isEmpty()) {
+            return moveHistory.getLast();
+        } else {
+            return null;
+        }
     }
 
     /**
@@ -154,7 +164,7 @@ public class ChessGame implements Serializable {
      * @param move chess move to perform
      * @throws InvalidMoveException if move is invalid
      */
-    public void makeMove(ChessMove move) throws InvalidMoveException {
+    public void makeMove(ChessMove move) throws Exception {
         ChessPiece currPiece = board.getPiece(move.getStartPosition());
 
         // check if there is a piece at start position
@@ -170,8 +180,8 @@ public class ChessGame implements Serializable {
         }
 
         board = board.movePiece(move); // throws InvalidMoveException
-        boardHistory.add(board.deepCopy());
-
+        setGameState();
+        moveHistory.add(move);
         teamTurn = teamTurn.opposite();
     }
 
@@ -252,6 +262,23 @@ public class ChessGame implements Serializable {
         return true; // if no valid moves, is stalemate
     }
 
+    private void setGameState() throws Exception {
+        // boards in checkmate will also register as in check, so put that case first
+        if (isInStalemate(TeamColor.WHITE) || isInStalemate(TeamColor.BLACK)) {
+            gameState = GameState.STALEMATE;
+        } else if (isInCheckmate(TeamColor.WHITE)) {
+            gameState = GameState.WHITE_IN_CHECKMATE;
+        } else if (isInCheckmate(TeamColor.BLACK)) {
+            gameState = GameState.BLACK_IN_CHECKMATE;
+        } else if (isInCheck(TeamColor.WHITE)) {
+            gameState = GameState.WHITE_IN_CHECK;
+        } else if (isInCheck(TeamColor.BLACK)) {
+            gameState = GameState.BLACK_IN_CHECK;
+        } else {
+            gameState = GameState.CONTINUING;
+        }
+    }
+
     /**
      * Sets this game's chessboard to a given board
      *
@@ -276,16 +303,16 @@ public class ChessGame implements Serializable {
             return false;
         }
         ChessGame chessGame = (ChessGame) o;
-        return teamTurn == chessGame.teamTurn && Objects.equals(board, chessGame.board) && Objects.equals(boardHistory, chessGame.boardHistory);
+        return teamTurn == chessGame.teamTurn && Objects.equals(board, chessGame.board);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(teamTurn, board, boardHistory);
+        return Objects.hash(teamTurn, board, moveHistory);
     }
 
 
-    public byte[] getGameSerialized() throws Exception { // move to chessgame
+    public byte[] getGameSerialized() throws Exception {
         ByteArrayOutputStream arrayOutStrm = new ByteArrayOutputStream();
 
         try (ObjectOutputStream objectOutStrm = new ObjectOutputStream(arrayOutStrm)) {

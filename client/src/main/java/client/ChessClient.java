@@ -3,6 +3,7 @@ package client;
 import chess.ChessBoard;
 import chess.ChessGame;
 import chess.ChessGame.TeamColor;
+import chess.GameState;
 import client.clientprograminfo.*;
 import client.server.ServerFacade;
 import client.websocket.NotificationHandler;
@@ -73,7 +74,7 @@ public class ChessClient implements NotificationHandler {
                     break;
                 case LOAD_GAME:
                     String boardString = getBoardString(serverMessage.getGame(), gameInfo.getPlayerColor());
-                    System.out.println("\n" + boardString + "\n");
+                    System.out.println("\n" + boardString);
                     break;
             }
         } catch (Exception e) {
@@ -254,7 +255,7 @@ public class ChessClient implements NotificationHandler {
             // websocket
             ws.joinGame(clientInfo.getAuthToken(), ((Double) gameDataMap.get("gameID")).intValue());
 
-            return "Observing ";
+            return "";
         } catch (Exception e) {
             return e.getMessage();
         }
@@ -285,7 +286,8 @@ public class ChessClient implements NotificationHandler {
 
         assert indexes[1] != null;
         GameState gameState = GameState.CONTINUING;
-        switch (server.checkMove(clientInfo.getAuthToken(), String.valueOf(gameInfo.getGameID()), gameInfo.getPlayerColor(), indexes)) {
+        switch (server.checkMove(clientInfo.getAuthToken(), String.valueOf(gameInfo.getGameID()),
+                gameInfo.getPlayerColor(), indexes)) {
             case GAME_OVER:
                 return "This game is already over.";
             case WRONG_TURN:
@@ -306,22 +308,15 @@ public class ChessClient implements NotificationHandler {
                         gameInfo.getPlayerColor(), indexes);
         }
 
+        ws.madeMove(clientInfo.getAuthToken(), gameInfo.getGameID());
         switch (gameState) { // combine statements
-            case CONTINUING:
-                ws.madeMove(clientInfo.getAuthToken(), gameInfo.getGameID());
-                break;
             case WHITE_IN_CHECK:
-                ws.inCheck(clientInfo.getAuthToken(), gameInfo.getGameID());
-                break;
             case BLACK_IN_CHECK:
                 ws.inCheck(clientInfo.getAuthToken(), gameInfo.getGameID());
                 break;
             case WHITE_IN_CHECKMATE:
-                ws.inCheckMate(clientInfo.getAuthToken(), gameInfo.getGameID());
-                break;
             case BLACK_IN_CHECKMATE:
                 ws.inCheckMate(clientInfo.getAuthToken(), gameInfo.getGameID());
-                ;
                 break;
             case STALEMATE:
                 ws.stalemate(clientInfo.getAuthToken(), gameInfo.getGameID());
@@ -415,7 +410,13 @@ public class ChessClient implements NotificationHandler {
     }
 
     private String quit() {
-        ws.leave(clientInfo.getAuthToken(), gameInfo.getGameID());
+        if (clientInfo.getState() == ClientState.PLAYING) {
+            ws.pause(clientInfo.getAuthToken(), gameInfo.getGameID());
+        }
+        if (clientInfo.getState() == ClientState.OBSERVING) {
+            ws.leave(clientInfo.getAuthToken(), gameInfo.getGameID());
+        }
+
         stopProg = true;
         return "\nHave a great day!";
     }

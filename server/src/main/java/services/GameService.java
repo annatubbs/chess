@@ -95,8 +95,7 @@ public class GameService {
         if (gameData.getWinner() != null) {
             throw new BadRequestException("This game is already over.");
         }
-        gameData.setGameBoard(makeMoveRequest.getChessBoard());
-        gameData.switchTeamTurn();
+        gameData.makeMove(makeMoveRequest.getMove());
 
         gameDataAccess.updateGame(gameData);
         return gameDataAccess.getGameData(makeMoveRequest.getGameID()).getChessGame();

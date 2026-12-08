@@ -1,5 +1,6 @@
 package chess;
 
+import java.io.Serializable;
 import java.util.Objects;
 
 /**
@@ -11,7 +12,7 @@ import java.util.Objects;
 
 //***NOTE: row and col are numbers 1-8, inclusive. They are NOT indexes. Get index in array by subtracting 1.
 
-public class ChessPosition {
+public class ChessPosition implements Serializable {
     private final int row;
     private final int col;
 

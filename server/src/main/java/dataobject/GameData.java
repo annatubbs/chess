@@ -2,6 +2,7 @@ package dataobject;
 
 import chess.ChessBoard;
 import chess.ChessGame;
+import chess.ChessMove;
 import chess.InvalidMoveException;
 
 import java.io.*;
@@ -9,8 +10,8 @@ import java.io.*;
 
 public class GameData {
     private final int gameID;
-    private String blackUsername;
-    private String whiteUsername;
+    private String blackUsername = null;
+    private String whiteUsername = null;
     private final String gameName;
     private ChessGame game;
     private WinningTeam winner;
@@ -53,11 +54,19 @@ public class GameData {
     }
 
     public String getBlackUsername() {
-        return blackUsername;
+        if (blackUsername == null) {
+            return "";
+        } else {
+            return blackUsername;
+        }
     }
 
     public String getWhiteUsername() {
-        return whiteUsername;
+        if (whiteUsername == null) {
+            return "";
+        } else {
+            return whiteUsername;
+        }
     }
 
     public String getGameName() {
@@ -80,12 +89,8 @@ public class GameData {
         }
     }
 
-    public void setGameBoard(ChessBoard board) {
-        game.setBoard(board);
-    }
-
-    public void switchTeamTurn() {
-        game.setTeamTurn(game.getTeamTurn().opposite());
+    public void makeMove(ChessMove move) throws Exception {
+        game.makeMove(move);
     }
 
     public void setGameWinner(WinningTeam winningTeam) throws InvalidMoveException {
@@ -97,9 +102,9 @@ public class GameData {
 
     public boolean isTaken(ChessGame.TeamColor color) {
         if (color == ChessGame.TeamColor.BLACK) {
-            return blackUsername != null;
+            return !blackUsername.isEmpty();
         } else { // wants white team
-            return whiteUsername != null;
+            return !whiteUsername.isEmpty();
         }
     }
 
